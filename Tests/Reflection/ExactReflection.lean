@@ -12,12 +12,14 @@ Tests:
 6. Mac Lane Theorem 2: Biproduct orthogonality and product/coproduct universality.
 7. Mac Lane I.5 & VIII.1: Null object uniqueness and independence of zero arrow.
 8. Mac Lane I.5: Split monics are monic, split epis are epic, idempotent splitting.
+9. Mac Lane VIII.1: Kernel-Cokernel Galois connection and Lemma 1 canonical factorization.
 -/
 
 namespace Tests.Reflection
 
 open Exact
 open Exact.Preadditive
+open Exact.Galois
 
 -- Trivial preadditive category on Unit
 structure UnitHom (X Y : Unit) where
@@ -112,5 +114,21 @@ example [Category C] {A B : C} (f : A ⟶ B) [IsSplitEpi f] : IsEpi f :=
 
 example [Category C] {A : C} (e : A ⟶ A) (s : SplitsIdempotent e) : IsIdempotent e :=
   idempotent_of_splits e s
+
+-- Verify compile-time reflection for Mac Lane VIII.1: Galois connection & Lemma 1
+example [Category C] [HasZeroMorphisms C] {A X Y : C} (f : A ⟶ X) (u : X ⟶ Y)
+    {K : C} (k : K ⟶ X) (hk : IsKernel k u)
+    {Q : C} (p : X ⟶ Q) (hp : IsCokernel f p) :
+    (InboundFactor f k ↔ OutboundFactor p u) :=
+  galois_connection f u k hk p hp
+
+example [Category C] [HasZeroMorphisms C] {X Y : C} (f : X ⟶ Y)
+    (cf : CanonicalFactorization f)
+    (all_monos_kernels : ∀ {A B : C} (m : A ⟶ B) [IsMono m],
+      ∃ (W : C) (p : B ⟶ W), Nonempty (IsKernel m p))
+    (equalizers_exist : ∀ {A B : C} (r s : A ⟶ B),
+      ∃ (E : C) (e : E ⟶ A), Nonempty (IsEqualizer e r s)) :
+    IsEpi cf.q :=
+  q_is_epi_of_normal_monos f cf all_monos_kernels equalizers_exist
 
 end Tests.Reflection
