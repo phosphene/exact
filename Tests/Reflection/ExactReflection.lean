@@ -8,13 +8,15 @@ Tests:
 2. Kernel monic property.
 3. Cokernel epic property.
 4. Mono + Epi implies Iso in an abelian category.
+5. Preadditive hom-group operations and equalizer/kernel bi-directional translation.
 -/
 
 namespace Tests.Reflection
 
 open Exact
+open Exact.Preadditive
 
--- Type with one morphism
+-- Trivial preadditive category on Unit
 structure UnitHom (X Y : Unit) where
   val : Unit
   deriving DecidableEq
@@ -41,10 +43,19 @@ instance : IsUnital Unit where
 
 instance : Category Unit where
 
-instance : HasZeroMorphisms Unit where
-  zeroMap _ _ := ⟨()⟩
-  comp_zero _ := rfl
-  zero_comp _ := rfl
+instance : Preadditive Unit where
+  homAdd := ⟨fun _ _ => ⟨()⟩⟩
+  homZero := ⟨⟨()⟩⟩
+  homNeg := ⟨fun _ => ⟨()⟩⟩
+  homSub := ⟨fun _ _ => ⟨()⟩⟩
+  add_assoc _ _ _ := rfl
+  zero_add _ := rfl
+  add_zero _ := rfl
+  add_left_neg _ := rfl
+  add_comm _ _ := rfl
+  sub_eq_add_neg _ _ := rfl
+  comp_add _ _ _ := rfl
+  add_comp _ _ _ := rfl
 
 def testZeroComp : Bool :=
   let z : () ⟶ () := HasZeroMorphisms.zeroMap () ()
@@ -57,5 +68,14 @@ def testZeroComp : Bool :=
 example [Category C] [HasZeroMorphisms C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
     [IsMono f] [IsEpi f] : Nonempty (Iso C X Y) :=
   iso_of_mono_epi f
+
+-- Verify compile-time type-checking of Mac Lane VIII.1 equalizer ↔ kernel of difference
+example [Category C] [Preadditive C] {E X Y : C} (e : E ⟶ X) (f g : X ⟶ Y)
+    (hk : IsKernel e (f - g)) : IsEqualizer e f g :=
+  equalizerOfKernelSub e f g hk
+
+example [Category C] [Preadditive C] {E X Y : C} (e : E ⟶ X) (f g : X ⟶ Y)
+    (he : IsEqualizer e f g) : IsKernel e (f - g) :=
+  kernelSubOfEqualizer e f g he
 
 end Tests.Reflection
