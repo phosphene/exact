@@ -13,6 +13,7 @@ Tests:
 7. Mac Lane I.5 & VIII.1: Null object uniqueness and independence of zero arrow.
 8. Mac Lane I.5: Split monics are monic, split epis are epic, idempotent splitting.
 9. Mac Lane VIII.1: Kernel-Cokernel Galois connection and Lemma 1 canonical factorization.
+10. Mac Lane VIII.3: Abelian category epi-monic factorization, mediator, and First Isomorphism Theorem.
 -/
 
 namespace Tests.Reflection
@@ -20,6 +21,7 @@ namespace Tests.Reflection
 open Exact
 open Exact.Preadditive
 open Exact.Galois
+open Exact.Abelian
 
 -- Trivial preadditive category on Unit
 structure UnitHom (X Y : Unit) where
@@ -130,5 +132,14 @@ example [Category C] [HasZeroMorphisms C] {X Y : C} (f : X ⟶ Y)
       ∃ (E : C) (e : E ⟶ A), Nonempty (IsEqualizer e r s)) :
     IsEpi cf.q :=
   q_is_epi_of_normal_monos f cf all_monos_kernels equalizers_exist
+
+-- Verify compile-time reflection for Mac Lane VIII.3: Epi-Monic Factorization & First Isomorphism Theorem
+noncomputable example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y) :
+    EpiMonicFactorization f :=
+  epiMonicFactorization f
+
+noncomputable example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
+    (fact₁ fact₂ : EpiMonicFactorization f) : Iso C fact₁.imObj fact₂.imObj :=
+  coimage_iso_image f fact₁ fact₂
 
 end Tests.Reflection
