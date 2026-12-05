@@ -4,6 +4,8 @@ import Exact.Kernel
 import Exact.Biproduct
 import Exact.Abelian
 import Exact.Sequence
+import Exact.Preadditive
+import Exact.Equalizer
 
 /-!
 # Exact (Living Without Elements: Homological & Exact Categories)
@@ -14,8 +16,10 @@ Chapter VIII ("Abelian Categories", pp. 190–210), David A. Buchsbaum (1955), a
 ## Architecture & Submodules
 - `Exact.Category`: Decomposed categorical primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Iso`, `IsMono`, `IsEpi`).
 - `Exact.Zero`: Initial/terminal objects, null objects (`IsZeroObject`), and zero morphisms `0 : A ⟶ B`.
-- `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), proofs that kernels are monic and cokernels are epic, normal monics, and normal epis.
+- `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), normal monics/epis, and proofs that kernels are monic and cokernels are epic.
 - `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums `A ⊕ B`).
 - `Exact.Abelian`: The Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`), proof that mono + epi implies isomorphism (`iso_of_mono_epi`).
 - `Exact.Sequence`: Complexes (`IsComplex`), short exact sequences (`ShortExactSequence`).
+- `Exact.Preadditive`: Preadditive / Ab-categories with abelian group hom-sets and bilinear composition.
+- `Exact.Equalizer`: General equalizers/coequalizers and their bi-directional equivalence with kernels/cokernels of differences (`equalizerOfKernelSub`, `kernelSubOfEqualizer`, `coequalizerOfCokernelSub`, `cokernelSubOfCoequalizer`).
 -/
