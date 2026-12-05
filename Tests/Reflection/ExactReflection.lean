@@ -11,6 +11,7 @@ Tests:
 5. Preadditive hom-group operations and equalizer/kernel bi-directional translation.
 6. Mac Lane Theorem 2: Biproduct orthogonality and product/coproduct universality.
 7. Mac Lane I.5 & VIII.1: Null object uniqueness and independence of zero arrow.
+8. Mac Lane I.5: Split monics are monic, split epis are epic, idempotent splitting.
 -/
 
 namespace Tests.Reflection
@@ -101,5 +102,15 @@ example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] (A 
 noncomputable example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] :
     Iso C Z₁ Z₂ :=
   zeroObjectIso Z₁ Z₂
+
+-- Verify compile-time reflection for Mac Lane I.5: Split monics and idempotents
+example [Category C] {A B : C} (f : A ⟶ B) [IsSplitMono f] : IsMono f :=
+  inferInstance
+
+example [Category C] {A B : C} (f : A ⟶ B) [IsSplitEpi f] : IsEpi f :=
+  inferInstance
+
+example [Category C] {A : C} (e : A ⟶ A) (s : SplitsIdempotent e) : IsIdempotent e :=
+  idempotent_of_splits e s
 
 end Tests.Reflection

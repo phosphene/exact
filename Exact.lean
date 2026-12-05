@@ -1,4 +1,5 @@
 import Exact.Category
+import Exact.Morphism
 import Exact.Zero
 import Exact.Kernel
 import Exact.Biproduct
@@ -11,13 +12,15 @@ import Exact.Equalizer
 # Exact (Living Without Elements: Homological & Exact Categories)
 
 A standalone formalization of Saunders Mac Lane (1971), *Categories for the Working Mathematician*,
+Chapter I.5 ("Monics, Epis, and Zeros", pp. 19–21),
 Chapter VIII ("Abelian Categories", pp. 190–210), David A. Buchsbaum (1955), and Alexander Grothendieck (1957 Tôhoku).
 
 ## Architecture & Submodules
-- `Exact.Category`: Decomposed categorical primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Iso`, `IsMono`, `IsEpi`).
-- `Exact.Zero`: Initial/terminal objects, null objects (`IsZeroObject`), and zero morphisms `0 : A ⟶ B`.
+- `Exact.Category`: Decomposed categorical primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Iso`).
+- `Exact.Morphism`: Mac Lane § I.5 arrows without elements (`IsMono`, `IsEpi`, `IsSplitMono`, `IsSplitEpi`, split cancellation theorems, composition stability, idempotent splitting).
+- `Exact.Zero`: Mac Lane § I.5 & § VIII.1 initial/terminal objects, null objects (`IsZeroObject`), uniqueness up to unique isomorphism (`zeroObjectIso`), zero morphisms `0 : A ⟶ B`, and the Independence Theorem (`zero_arrow_independent`).
 - `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), normal monics/epis, and proofs that kernels are monic and cokernels are epic.
-- `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums `A ⊕ B`).
+- `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums `A ⊕ B`, Mac Lane Theorem 2).
 - `Exact.Abelian`: The Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`), proof that mono + epi implies isomorphism (`iso_of_mono_epi`).
 - `Exact.Sequence`: Complexes (`IsComplex`), short exact sequences (`ShortExactSequence`).
 - `Exact.Preadditive`: Preadditive / Ab-categories with abelian group hom-sets and bilinear composition.
