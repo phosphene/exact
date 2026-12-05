@@ -9,6 +9,7 @@ Tests:
 3. Cokernel epic property.
 4. Mono + Epi implies Iso in an abelian category.
 5. Preadditive hom-group operations and equalizer/kernel bi-directional translation.
+6. Mac Lane Theorem 2: Biproduct orthogonality and product/coproduct universality.
 -/
 
 namespace Tests.Reflection
@@ -65,7 +66,7 @@ def testZeroComp : Bool :=
 #guard testZeroComp = true
 
 -- Verify compile-time type-checking of `iso_of_mono_epi`
-example [Category C] [HasZeroMorphisms C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
+example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
     [IsMono f] [IsEpi f] : Nonempty (Iso C X Y) :=
   iso_of_mono_epi f
 
@@ -77,5 +78,18 @@ example [Category C] [Preadditive C] {E X Y : C} (e : E ⟶ X) (f g : X ⟶ Y)
 example [Category C] [Preadditive C] {E X Y : C} (e : E ⟶ X) (f g : X ⟶ Y)
     (he : IsEqualizer e f g) : IsKernel e (f - g) :=
   kernelSubOfEqualizer e f g he
+
+-- Verify compile-time type-checking of Mac Lane VIII.2 Biproduct Theorem
+example [Category C] [Preadditive C] {A B : C} (bip : Biproduct A B) :
+    bip.i₁ ≫ bip.p₂ = 0 :=
+  bip.i₁_p₂
+
+example [Category C] [Preadditive C] {A B : C} (bip : Biproduct A B) :
+    IsProduct A B bip.pt bip.p₁ bip.p₂ :=
+  bip.isProduct
+
+example [Category C] [Preadditive C] {A B : C} (bip : Biproduct A B) :
+    IsCoproduct A B bip.pt bip.i₁ bip.i₂ :=
+  bip.isCoproduct
 
 end Tests.Reflection

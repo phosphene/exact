@@ -1,6 +1,7 @@
 import Exact.Category
 import Exact.Zero
 import Exact.Kernel
+import Exact.Preadditive
 import Exact.Biproduct
 
 universe v u
@@ -18,7 +19,7 @@ Alexander Grothendieck (1957), "Sur quelques points d'algèbre homologique" (Tô
 
 namespace Exact
 
-variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 /-- A category has all kernels if every arrow has a kernel. -/
 class HasKernels (C : Type u) [Category.{v} C] [HasZeroMorphisms C] where
@@ -33,7 +34,7 @@ class HasCokernels (C : Type u) [Category.{v} C] [HasZeroMorphisms C] where
   is_cokernel {X Y : C} (f : X ⟶ Y) : IsCokernel f (cHom f)
 
 /-- Axiom AB1 & AB2: An abelian category in the sense of Buchsbaum, Grothendieck, and Mac Lane. -/
-class IsAbelian (C : Type u) [Category.{v} C] [HasZeroMorphisms C] extends
+class IsAbelian (C : Type u) [Category.{v} C] [Preadditive C] extends
   HasBinaryBiproducts C, HasKernels C, HasCokernels C where
   normal_monos : ∀ {X Y : C} (m : X ⟶ Y) [IsMono m], IsNormalMono m
   normal_epis : ∀ {X Y : C} (p : X ⟶ Y) [IsEpi p], IsNormalEpi p
