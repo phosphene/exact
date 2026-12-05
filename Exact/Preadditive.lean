@@ -142,6 +142,14 @@ theorem eq_of_sub_eq_zero {X Y : C} {f g : X ⟶ Y} (h : f - g = 0) : f = g := b
 theorem sub_eq_zero_iff {X Y : C} (f g : X ⟶ Y) : f - g = 0 ↔ f = g :=
   ⟨eq_of_sub_eq_zero, sub_eq_zero⟩
 
+theorem neg_zero' {X Y : C} : (- (0 : X ⟶ Y)) = 0 := by
+  have h : 0 + -(0 : X ⟶ Y) = 0 := add_right_neg' (0 : X ⟶ Y)
+  rw [zero_add'] at h
+  exact h
+
+theorem sub_zero' {X Y : C} (f : X ⟶ Y) : f - 0 = f := by
+  rw [sub_def, neg_zero', add_zero']
+
 end Preadditive
 
 /-- Every Preadditive category canonically induces `HasZeroMorphisms` (Mac Lane VIII.2). -/
