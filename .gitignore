@@ -1,2 +1,8 @@
-# cache and other artifacts produced by Lean's Lake build tool
 .lake/
+build/
+*~
+*.olean
+*.ilean
+*.c
+*.o
+.DS_Store

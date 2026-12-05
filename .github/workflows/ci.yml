@@ -1,0 +1,36 @@
+name: Exact CI (Pure Lake 5.0 DFT)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Verify Lean & Lake Toolchain
+        run: |
+          lean --version
+          lake --version
+
+      - name: Gate 1 - Source Tree Soundness Audit
+        run: |
+          lake env lean --run Tests/Audit/Hygiene.lean
+
+      - name: Gate 2 - Compile Exact Library & Tests (-DwarningAsError=true)
+        run: |
+          lake build Exact Tests
+
+      - name: Gates 1, 3, 4 - Run Native Lake Test Driver
+        run: |
+          lake test
