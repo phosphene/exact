@@ -7,6 +7,7 @@ import Exact.Abelian
 import Exact.Sequence
 import Exact.Preadditive
 import Exact.Equalizer
+import Exact.Galois
 
 /-!
 # Exact (Living Without Elements: Homological & Exact Categories)
@@ -17,9 +18,10 @@ Chapter VIII ("Abelian Categories", pp. 190–210), David A. Buchsbaum (1955), a
 
 ## Architecture & Submodules
 - `Exact.Category`: Decomposed categorical primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Iso`).
-- `Exact.Morphism`: Mac Lane § I.5 arrows without elements (`IsMono`, `IsEpi`, `IsSplitMono`, `IsSplitEpi`, split cancellation theorems, composition stability, idempotent splitting).
+- `Exact.Morphism`: Mac Lane § I.5 arrows without elements (`IsMono`, `IsEpi`, `HasLeftInverse`, `HasRightInverse`, split cancellation theorems, composition stability, idempotent splitting).
 - `Exact.Zero`: Mac Lane § I.5 & § VIII.1 initial/terminal objects, null objects (`IsZeroObject`), uniqueness up to unique isomorphism (`zeroObjectIso`), zero morphisms `0 : A ⟶ B`, and the Independence Theorem (`zero_arrow_independent`).
 - `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), normal monics/epis, and proofs that kernels are monic and cokernels are epic.
+- `Exact.Galois`: Mac Lane § VIII.1 (1)–(3) Kernel-Cokernel Galois connection (`galois_connection`), canonical factorization `f = q ≫ m` (`CanonicalFactorization`), Lemma 1 diagonal arrow (`lemma1_diagonal`), and proof that `q` is epic (`q_is_epi_of_normal_monos`).
 - `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums `A ⊕ B`, Mac Lane Theorem 2).
 - `Exact.Abelian`: The Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`), proof that mono + epi implies isomorphism (`iso_of_mono_epi`).
 - `Exact.Sequence`: Complexes (`IsComplex`), short exact sequences (`ShortExactSequence`).
