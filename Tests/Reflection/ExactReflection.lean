@@ -10,6 +10,7 @@ Tests:
 4. Mono + Epi implies Iso in an abelian category.
 5. Preadditive hom-group operations and equalizer/kernel bi-directional translation.
 6. Mac Lane Theorem 2: Biproduct orthogonality and product/coproduct universality.
+7. Mac Lane I.5 & VIII.1: Null object uniqueness and independence of zero arrow.
 -/
 
 namespace Tests.Reflection
@@ -91,5 +92,14 @@ example [Category C] [Preadditive C] {A B : C} (bip : Biproduct A B) :
 example [Category C] [Preadditive C] {A B : C} (bip : Biproduct A B) :
     IsCoproduct A B bip.pt bip.i₁ bip.i₂ :=
   bip.isCoproduct
+
+-- Verify compile-time reflection for Mac Lane I.5 & VIII.1: Independence of Zero Arrow
+example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] (A B : C) :
+    zeroArrowThrough Z₁ A B = zeroArrowThrough Z₂ A B :=
+  zero_arrow_independent Z₁ Z₂ A B
+
+noncomputable example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] :
+    Iso C Z₁ Z₂ :=
+  zeroObjectIso Z₁ Z₂
 
 end Tests.Reflection
