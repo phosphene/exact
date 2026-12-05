@@ -14,7 +14,7 @@ Tests:
 8. Mac Lane I.5: Split monics are monic, split epis are epic, idempotent splitting.
 9. Mac Lane VIII.1: Kernel-Cokernel Galois connection and Lemma 1 canonical factorization.
 10. Mac Lane VIII.3: Abelian category epi-monic factorization, mediator, and First Isomorphism Theorem.
-11. Mac Lane VIII.4: Categorical pullback construction via biproduct difference kernels.
+11. Mac Lane VIII.4: Categorical pullback construction via biproduct difference kernels and epic preservation.
 12. Mac Lane VIII.4: The Short Five Lemma (monic, epic, and isomorphism).
 -/
 
@@ -144,7 +144,7 @@ noncomputable example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : 
     (fact₁ fact₂ : EpiMonicFactorization f) : Iso C fact₁.imObj fact₂.imObj :=
   coimage_iso_image f fact₁ fact₂
 
--- Verify compile-time reflection for Mac Lane VIII.4: Pullback Construction & Monic Preservation
+-- Verify compile-time reflection for Mac Lane VIII.4: Pullback Construction & Monic/Epic Preservation
 example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct A B)
     (f : A ⟶ C_obj) (g : B ⟶ C_obj) {S : C} (m : S ⟶ bip.pt)
     (hm : IsKernel m (bip.p₁ ≫ f - bip.p₂ ≫ g)) :
@@ -155,6 +155,13 @@ example [Category C] {P A B C_obj : C} (p₁ : P ⟶ A) (p₂ : P ⟶ B)
     (f : A ⟶ C_obj) (g : B ⟶ C_obj) (pb : IsPullback p₁ p₂ f g) [IsMono f] :
     IsMono p₂ :=
   pullback_mono_of_mono p₁ p₂ f g pb
+
+example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct A B)
+    (f : A ⟶ C_obj) [IsEpi f] (g : B ⟶ C_obj)
+    {S : C} (m : S ⟶ bip.pt) (hm : IsKernel m (bip.p₁ ≫ f - bip.p₂ ≫ g))
+    {Q : C} (c : C_obj ⟶ Q) (hc : IsCokernel m (bip.p₁ ≫ f - bip.p₂ ≫ g)) :
+    IsEpi (m ≫ bip.p₂) :=
+  pullback_epi_of_epi bip f g m hm c hc
 
 -- Verify compile-time reflection for Mac Lane VIII.4: The Short Five Lemma
 example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
@@ -174,5 +181,15 @@ example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
     [IsEpi f] [IsEpi h] :
     IsEpi g :=
   short_five_epi m e he m' e' he' f g h hSq1 hSq2
+
+noncomputable example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj A' B' C'_obj : C}
+    (m : A ⟶ B) (e : B ⟶ C_obj) (hm : IsKernel m e) (he : IsCokernel m e)
+    (m' : A' ⟶ B') (e' : B' ⟶ C'_obj) (hm' : IsKernel m' e') (he' : IsCokernel m' e')
+    (f : A ⟶ A') (g : B ⟶ B') (h : C_obj ⟶ C'_obj)
+    (hSq1 : m ≫ g = f ≫ m') (hSq2 : e ≫ h = g ≫ e')
+    (isoF : Iso C A A') (hfEq : isoF.hom = f)
+    (isoH : Iso C C_obj C'_obj) (hhEq : isoH.hom = h) :
+    Iso C B B' :=
+  short_five_iso m e hm he m' e' hm' he' f g h hSq1 hSq2 isoF hfEq isoH hhEq
 
 end Tests.Reflection

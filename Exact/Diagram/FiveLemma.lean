@@ -21,13 +21,24 @@ Chapter VIII.4 ("Diagram Lemmas", pp. 202–204, Lemma 1 & Lemma 4).
 >           │f      │g      │h
 >           ▼       ▼       ▼
 >       0 ⟶ a'─m'─⟶ b'─e'─⟶ c' ⟶ 0
-> with exact rows, f and h isomorphisms imply g an isomorphism...
-> In any abelian category, the same argument can be done without elements."*
+> with exact rows, f and h isomorphisms imply g an isomorphism.
+> Proof. In Ab, take any element x in ker g; then g(x) = 0:
+>       x' ↦ x ↦ e(x) = 0
+>       0 ↦ f(x') ↦ 0 = he(x)
+> so he(x) = 0, e(x) = 0. By exactness of the first row, there must be an
+> element x' with m(x') = x. By exactness of the second row, f(x') = 0,
+> therefore x' = 0, and so x = 0. This argument is a 'diagram chase' with x.
+> In any abelian category, the same argument can be done without elements.
+> Take k = ker g. Then hek = e' gk = 0; since h is monic, ek = 0.
+> Therefore k factors through m = ker e as k = m k'. But 0 = gk = gmk' = m'fk',
+> and m' and f are monic, so k' = 0. Since k = ker g, this proves g monic.
+> The proof that g is epi is dual."*
+> — Saunders Mac Lane, CWM VIII.4, pp. 202–203
 
 ## Theorems Formalized
-1. `short_five_mono`: If `f` and `h` are monic, then `g` is monic (p. 203).
-2. `short_five_epi`: If `f` and `h` are epic, then `g` is epic (dual of p. 203).
-3. `short_five_iso`: If `f` and `h` are isomorphisms, then `g` is an isomorphism.
+1. `short_five_mono`: If `f` and `h` are monic, then `g` is monic (Mac Lane p. 203).
+2. `short_five_epi`: If `f` and `h` are epic, then `g` is epic (Mac Lane dual, p. 203).
+3. `short_five_iso`: If `f` and `h` are isomorphisms, then `g` is an isomorphism (Mac Lane Lemma 1).
 -/
 
 namespace Exact
@@ -38,12 +49,10 @@ open Exact.Abelian
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 /-- **The Short Five Lemma (Monic Half, Mac Lane VIII.4, p. 203):**
-    Given a commutative diagram of short exact sequences:
-      0 ⟶ A ─m─⟶ B ─e─⟶ C ⟶ 0
-          │f      │g      │h
-          ▼       ▼       ▼
-      0 ⟶ A'─m'─⟶ B'─e'─⟶ C' ⟶ 0
-    if `f` is monic and `h` is monic, then `g` is monic. -/
+    *"In any abelian category, the same argument can be done without elements.
+    Take k = ker g. Then hek = e' gk = 0; since h is monic, ek = 0.
+    Therefore k factors through m = ker e as k = m k'. But 0 = gk = gmk' = m'fk',
+    and m' and f are monic, so k' = 0. Since k = ker g, this proves g monic."* -/
 theorem short_five_mono {A B C_obj A' B' C'_obj : C}
     (m : A ⟶ B) (e : B ⟶ C_obj) (hm : IsKernel m e)
     (m' : A' ⟶ B') (e' : B' ⟶ C'_obj) (hm' : IsKernel m' e')
@@ -104,6 +113,7 @@ theorem short_five_mono {A B C_obj A' B' C'_obj : C}
     exact eq_of_sub_eq_zero hDiffZero
 
 /-- **The Short Five Lemma (Epic Half, Mac Lane VIII.4, p. 203):**
+    *"The proof that g is epi is dual."*
     Given a commutative diagram of short exact sequences:
       0 ⟶ A ─m─⟶ B ─e─⟶ C ⟶ 0
           │f      │g      │h
@@ -171,7 +181,8 @@ theorem short_five_epi {A B C_obj A' B' C'_obj : C}
     exact eq_of_sub_eq_zero hDiffZero
 
 /-- **The Short Five Lemma (Isomorphism, Mac Lane VIII.4 Lemma 1, p. 203):**
-    In an abelian category, if `f` and `h` are isomorphisms, then `g` is an isomorphism. -/
+    *"Lemma 1 (The Short Five Lemma). In a commutative diagram (3) with exact rows,
+    f and h isomorphisms imply g an isomorphism."* -/
 noncomputable def short_five_iso [IsAbelian C] {A B C_obj A' B' C'_obj : C}
     (m : A ⟶ B) (e : B ⟶ C_obj) (hm : IsKernel m e) (he : IsCokernel m e)
     (m' : A' ⟶ B') (e' : B' ⟶ C'_obj) (hm' : IsKernel m' e') (he' : IsCokernel m' e')
