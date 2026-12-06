@@ -13,6 +13,7 @@ import Exact.Diagram
 import Exact.Free
 import Exact.Functor
 import Exact.Universal
+import Exact.Ground.Order.Base
 
 /-!
 # Exact (Living Without Elements: Homological & Exact Categories)

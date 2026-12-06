@@ -382,4 +382,23 @@ def ut06_currying (B : Type u) : Adjunction (ProdFunctor B) (ExpFunctor B) where
   natural_left _ _ := rfl
   natural_right _ _ := rfl
 
+-- Domain A Ground Reflection: Verify Exact.Ground.Order.Base constructs
+open Exact.Ground.Order
+
+theorem test_natPositiveAddBase_1 : natPositiveAddBase.mem 1 := by
+  show 1 ≠ 0
+  omega
+
+theorem test_natPositiveAddBase_not_0 : ¬ natPositiveAddBase.mem 0 := by
+  show ¬ (0 ≠ 0)
+  omega
+
+theorem test_natDivisibilityBase_2 : natDivisibilityBase.mem 2 := by
+  show 2 > 1
+  omega
+
+theorem test_natDivisibilityBase_not_1 : ¬ natDivisibilityBase.mem 1 := by
+  show ¬ (1 > 1)
+  omega
+
 end Tests.Reflection
