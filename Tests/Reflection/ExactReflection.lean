@@ -401,4 +401,97 @@ theorem test_natDivisibilityBase_not_1 : ¬ natDivisibilityBase.mem 1 := by
   show ¬ (1 > 1)
   omega
 
+-- Domain A Unit 1 Reflection: Stratum A Pure Relational Laws
+def testRelLt : Rel Nat := fun a b => a < b
+
+theorem test_testRelLt_trans : IsTrans testRelLt := by
+  intro a b c hab hbc
+  dsimp [testRelLt] at hab hbc ⊢
+  omega
+
+theorem test_testRelLt_irrefl : IsIrrefl testRelLt := by
+  intro a ha
+  dsimp [testRelLt] at ha
+  omega
+
+theorem test_testRelLt_asymm : IsAsymm testRelLt := by
+  intro a b hab hba
+  dsimp [testRelLt] at hab hba
+  omega
+
+theorem test_testRelLt_trichotomous : IsTrichotomous testRelLt := by
+  intro a b
+  dsimp [testRelLt]
+  rcases Nat.lt_trichotomy a b with (hab | rfl | hba)
+  · left
+    refine ⟨hab, ?_, ?_⟩
+    · intro heq; subst heq; omega
+    · intro hba; omega
+  · right; left
+    refine ⟨?_, rfl, ?_⟩
+    · intro h; omega
+    · intro h; omega
+  · right; right
+    refine ⟨?_, ?_, hba⟩
+    · intro hab; omega
+    · intro heq; subst heq; omega
+
+theorem test_testRelLt_converse_trans : IsTrans (Rel.converse testRelLt) :=
+  converse_trans test_testRelLt_trans
+
+theorem test_testRelLt_toWeak_trans : IsTrans (Rel.toWeak testRelLt) :=
+  toWeak_trans test_testRelLt_trans
+
+theorem test_testRelLt_toWeak_refl : IsRefl (Rel.toWeak testRelLt) :=
+  toWeak_refl testRelLt
+
+theorem test_testRelLt_toWeak_antisymm : IsAntisymm (Rel.toWeak testRelLt) :=
+  toWeak_antisymm test_testRelLt_asymm
+
+theorem test_testRelLt_toWeak_total : IsTotal (Rel.toWeak testRelLt) :=
+  toWeak_total test_testRelLt_trichotomous
+
+-- Domain A Unit 2 Reflection: Forward Bridge from Base to Relation
+theorem test_natPositiveAddBase_toRel_trans :
+    IsTrans natPositiveAddBase.toRel :=
+  AddOrderBase.toRel_trans Nat.add_assoc natPositiveAddBase
+
+theorem test_natPositiveAddBase_toRel_irrefl :
+    IsIrrefl natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_irrefl
+
+theorem test_natPositiveAddBase_toRel_asymm :
+    IsAsymm natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_asymm
+
+theorem test_natPositiveAddBase_toRel_trichotomous :
+    IsTrichotomous natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_trichotomous
+
+-- Domain A Unit 3 Reflection: Stratum B compatibility theorems typecheck universally
+theorem test_stratumB_add_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsAddCompatible P.toRel := P.toRel_add_compatible
+
+theorem test_stratumB_add_cancel_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsAddCancelCompatible P.toRel := P.toRel_add_cancel_compatible
+
+theorem test_stratumB_mul_pos_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsMulPosCompatible P.toRel := P.toRel_mul_pos_compatible
+
+-- Domain A Unit 4 Reflection: Returnability round-trip and zero-divisor exclusion
+theorem test_returnability_recovers {R : Type} [CommRing R]
+    (Rrel : Rel R) (htrans : IsTrans Rrel) (htrich : IsTrichotomous Rrel)
+    (hadd : IsAddCompatible Rrel) (hmul : IsMulPosCompatible Rrel) (a b : R) :
+    (relToPositiveCone Rrel htrans htrich hadd hmul).lt a b ↔ Rrel a b :=
+  relToPositiveCone_recovers Rrel htrans htrich hadd hmul a b
+
+theorem test_no_zero_divisors {R : Type} [CommRing R] (P : PositiveCone R) (x y : R)
+    (h : x * y = 0) : x = 0 ∨ y = 0 :=
+  positiveCone_no_zero_divisors P x y h
+
+-- Domain A Unit 4 Reflection: Hilbertian boundary counter-model typechecks
+theorem test_swappedLt_stratumA :
+    IsTrans swappedLt ∧ IsIrrefl swappedLt ∧ IsAsymm swappedLt ∧ IsTrichotomous swappedLt :=
+  ⟨swappedLt_trans, swappedLt_irrefl, swappedLt_asymm, swappedLt_trichotomous⟩
+
 end Tests.Reflection

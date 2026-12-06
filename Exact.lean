@@ -1,4 +1,5 @@
 import Exact.Ground.Order.Base
+import Exact.Ground.Order.Relation
 import Exact.Category.Core
 import Exact.Category.Morphism
 import Exact.Syntax.Free
@@ -39,6 +40,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
   Concrete mathematical domains developed with strictly zero category imports:
   - `Exact.Ground.Order.Base`: The operational genesis of order (Meserve additive witnesses on `Nat`,
     Mac Lane commutative rings, positive cones, and boundary obstructions).
+  - `Exact.Ground.Order.Relation`: Detached binary relations under Two-Stratum Modularity (Stratum A
+    pure relational laws, converse duality, strict-to-weak conversion, trichotomy).
 
 - **Tier III: Atomic Erlangen Stratification (`Exact.Category`)**
   Atomic, unbundled categorical primitives satisfying Hilbertian axiomatic independence:
