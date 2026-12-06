@@ -1,7 +1,8 @@
 import Exact.Limit.Pullback
+import Exact.Limit.Pushout
 
 /-!
-# Exact.Limit (Special Limits in Exact Categories)
+# Exact.Limit (Special Limits & Colimits in Exact Categories)
 
-Re-exports categorical pullbacks and limits.
+Re-exports categorical pullbacks and pushouts.
 -/
