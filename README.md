@@ -10,13 +10,31 @@ A pure, standalone formalization of **Exact and Abelian Categories** in **Lean 4
 - **David A. Buchsbaum (1955):** *Exact categories and duality*, Trans. Amer. Math. Soc. 80.
 - **Alexander Grothendieck (1957):** *Sur quelques points d'algèbre homologique*, Tôhoku Math. J. 9.
 
-## Architecture
-- `Exact.Category`: Decomposed categorical primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Iso`, `IsMono`, `IsEpi`).
-- `Exact.Zero`: Initial/terminal objects, null objects (`IsZeroObject`), and zero morphisms `0 : A ⟶ B`.
-- `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), normal monics/epis, and proofs that kernels are monic and cokernels are epic.
-- `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums `A ⊕ B`).
-- `Exact.Abelian`: The Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`), and the fundamental theorem that any monic and epic morphism is an isomorphism (`iso_of_mono_epi`).
-- `Exact.Sequence`: Complexes (`IsComplex`) and short exact sequences (`ShortExactSequence`).
+## Architectural & Methodological Foundations
+- **Foundational Treatise & Methodology:** Detailed in [`docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md`](docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md).
+- **Genealogical Provenance:**
+  - **G. T. Kneebone (1952, 1963):** *Algebraic Projective Geometry* and *Mathematical Logic and the Foundations of Mathematics* (the dialectic of realization, detachment by degrees, and the warning against the "dressing-room fallacy").
+  - **Bruce E. Meserve (1953, 1955):** *Fundamental Concepts of Algebra* and *Fundamental Concepts of Geometry* (returnability via deductive re-derivation, order as transition witness).
+  - **Garrett Birkhoff & Saunders Mac Lane (1941, 1967):** *A Survey of Modern Algebra* and *Algebra* (positive cones, lattices, words, coordinate-free duality).
+  - **Samuel Eilenberg & Saunders Mac Lane (1945):** "General Theory of Natural Equivalences" (canonicity of double-dual evaluation as the birth of natural transformations).
+
+## Architecture (The Five-Tier Evolution)
+1. **Tier I (The Autonomous Ground):** Four self-contained concrete domains developed with zero category imports:
+   - `Exact.Ground.Order`: Additive witnesses, positive cones, preorders vs. posets, lattices, Galois connections.
+   - `Exact.Ground.Word`: Magmas, semigroups, monoids, free words $X^*$, two-sided congruences.
+   - `Exact.Ground.Linear`: Modules, linear maps, duals $V^*$, double dual evaluation $\omega_V$.
+   - `Exact.Ground.Type`: Cartesian pairing, sums, functional currying.
+2. **Tier II (Comparative Recognition):** The "Ring-Move"—cross-domain structural alignment (transitivity vs. concatenation vs. composition).
+3. **Tier III (The Atomic Erlangen Stratification):** Decomposed category primitives (`Quiver`, `HasId`, `HasComp`, `IsAssociative`, `IsUnital`, `Category`, `Op`).
+4. **Tier IV (Cartesian Reflective Coordinates):** Formal syntax (`Path`, parenthesization trees, `evalFreeFunctor`).
+5. **Tier V (Deductive Returnability):** Systematic restriction of higher categorical theorems to re-derive the Tier I ground.
+6. **The Homological Engine:**
+   - `Exact.Zero`: Initial/terminal objects, null objects (`IsZeroObject`), and zero morphisms $0 : A \longrightarrow B$.
+   - `Exact.Kernel`: Equalizers with zero (`IsKernel`), coequalizers with zero (`IsCokernel`), normal monics/epis.
+   - `Exact.Biproduct`: Binary biproducts (`Biproduct A B`, direct sums $A \oplus B$).
+   - `Exact.Abelian`: Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`), $A / \ker f \cong \operatorname{im} f$.
+   - `Exact.Limit.Pushout` & `Exact.Limit.Pullback`: Constructive direct-sum pullback/pushout squares.
+   - `Exact.Diagram.Snake`: Pure arrow construction of the connecting homomorphism $\delta : \ker h \longrightarrow \operatorname{coker} f$.
 
 ## Quality Gates
 1. **Gate 1 (Hygiene):** Typed source audit, valid UTF-8, zero stray control chars, zero `sorry`/`admit` stubs.
