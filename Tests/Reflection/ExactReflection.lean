@@ -401,4 +401,54 @@ theorem test_natDivisibilityBase_not_1 : ¬ natDivisibilityBase.mem 1 := by
   show ¬ (1 > 1)
   omega
 
+-- Domain A Unit 1 Reflection: Stratum A Pure Relational Laws
+def testRelLt : Rel Nat := fun a b => a < b
+
+theorem test_testRelLt_trans : IsTrans testRelLt := by
+  intro a b c hab hbc
+  dsimp [testRelLt] at hab hbc ⊢
+  omega
+
+theorem test_testRelLt_irrefl : IsIrrefl testRelLt := by
+  intro a ha
+  dsimp [testRelLt] at ha
+  omega
+
+theorem test_testRelLt_asymm : IsAsymm testRelLt := by
+  intro a b hab hba
+  dsimp [testRelLt] at hab hba
+  omega
+
+theorem test_testRelLt_trichotomous : IsTrichotomous testRelLt := by
+  intro a b
+  dsimp [testRelLt]
+  rcases Nat.lt_trichotomy a b with (hab | rfl | hba)
+  · left
+    refine ⟨hab, ?_, ?_⟩
+    · intro heq; subst heq; omega
+    · intro hba; omega
+  · right; left
+    refine ⟨?_, rfl, ?_⟩
+    · intro h; omega
+    · intro h; omega
+  · right; right
+    refine ⟨?_, ?_, hba⟩
+    · intro hab; omega
+    · intro heq; subst heq; omega
+
+theorem test_testRelLt_converse_trans : IsTrans (Rel.converse testRelLt) :=
+  converse_trans test_testRelLt_trans
+
+theorem test_testRelLt_toWeak_trans : IsTrans (Rel.toWeak testRelLt) :=
+  toWeak_trans test_testRelLt_trans
+
+theorem test_testRelLt_toWeak_refl : IsRefl (Rel.toWeak testRelLt) :=
+  toWeak_refl testRelLt
+
+theorem test_testRelLt_toWeak_antisymm : IsAntisymm (Rel.toWeak testRelLt) :=
+  toWeak_antisymm test_testRelLt_asymm
+
+theorem test_testRelLt_toWeak_total : IsTotal (Rel.toWeak testRelLt) :=
+  toWeak_total test_testRelLt_trichotomous
+
 end Tests.Reflection
