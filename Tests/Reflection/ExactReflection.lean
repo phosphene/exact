@@ -468,4 +468,30 @@ theorem test_natPositiveAddBase_toRel_trichotomous :
     IsTrichotomous natPositiveAddBase.toRel :=
   natPositiveAddBase_toRel_trichotomous
 
+-- Domain A Unit 3 Reflection: Stratum B compatibility theorems typecheck universally
+theorem test_stratumB_add_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsAddCompatible P.toRel := P.toRel_add_compatible
+
+theorem test_stratumB_add_cancel_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsAddCancelCompatible P.toRel := P.toRel_add_cancel_compatible
+
+theorem test_stratumB_mul_pos_compatible {R : Type} [CommRing R] (P : PositiveCone R) :
+    IsMulPosCompatible P.toRel := P.toRel_mul_pos_compatible
+
+-- Domain A Unit 4 Reflection: Returnability round-trip and zero-divisor exclusion
+theorem test_returnability_recovers {R : Type} [CommRing R]
+    (Rrel : Rel R) (htrans : IsTrans Rrel) (htrich : IsTrichotomous Rrel)
+    (hadd : IsAddCompatible Rrel) (hmul : IsMulPosCompatible Rrel) (a b : R) :
+    (relToPositiveCone Rrel htrans htrich hadd hmul).lt a b ↔ Rrel a b :=
+  relToPositiveCone_recovers Rrel htrans htrich hadd hmul a b
+
+theorem test_no_zero_divisors {R : Type} [CommRing R] (P : PositiveCone R) (x y : R)
+    (h : x * y = 0) : x = 0 ∨ y = 0 :=
+  positiveCone_no_zero_divisors P x y h
+
+-- Domain A Unit 4 Reflection: Hilbertian boundary counter-model typechecks
+theorem test_swappedLt_stratumA :
+    IsTrans swappedLt ∧ IsIrrefl swappedLt ∧ IsAsymm swappedLt ∧ IsTrichotomous swappedLt :=
+  ⟨swappedLt_trans, swappedLt_irrefl, swappedLt_asymm, swappedLt_trichotomous⟩
+
 end Tests.Reflection

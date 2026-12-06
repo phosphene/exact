@@ -390,4 +390,360 @@ theorem PositiveCone.toRel_trichotomous :
 
 end MacLaneTrack
 
+
+
+
+
+/-!
+# Unit 3: Stratum B (Operational Compatibility Interface)
+-/
+
+/-- Additive translation compatibility: a < b → a + c < b + c. -/
+def IsAddCompatible {α : Type u} [Add α] (R : Rel α) : Prop :=
+  ∀ a b c, R a b → R (a + c) (b + c)
+
+/-- Additive cancellation compatibility: a + c < b + c → a < b. -/
+def IsAddCancelCompatible {α : Type u} [Add α] (R : Rel α) : Prop :=
+  ∀ a b c, R (a + c) (b + c) → R a b
+
+/-- Multiplicative positive compatibility: a < b → 0 < c → ac < bc. -/
+def IsMulPosCompatible {α : Type u} [Mul α] [Zero α] (R : Rel α) : Prop :=
+  ∀ a b c, R a b → R 0 c → R (a * c) (b * c)
+
+/-- General monoid left-compatibility: a < b → ca < cb. -/
+def IsLeftMulCompatible {α : Type u} [Mul α] (R : Rel α) : Prop :=
+  ∀ c a b, R a b → R (c * a) (c * b)
+
+section RingTheorems
+
+variable {R : Type u} [CommRing R] (P : PositiveCone R)
+
+/-- Mac Lane § 1.3: Addition to an inequality. -/
+theorem PositiveCone.toRel_add_compatible :
+    IsAddCompatible P.toRel := by
+  intro a b c hab
+  dsimp [PositiveCone.toRel, PositiveCone.lt] at hab ⊢
+  have h_diff : (b + c) - (a + c) = b - a := by
+    rw [CommRing.sub_eq_add_neg, CommRing.neg_add, CommRing.sub_eq_add_neg]
+    rw [CommRing.add_assoc, ← CommRing.add_assoc c, CommRing.add_comm c (-a), CommRing.add_assoc (-a), CommRing.add_right_neg, CommRing.add_zero]
+  rw [h_diff]
+  exact hab
+
+/-- Mac Lane § 1.3 Ex. 1(a): Two-way additive translation invariance. -/
+theorem PositiveCone.toRel_add_cancel_compatible :
+    IsAddCancelCompatible P.toRel := by
+  intro a b c habc
+  have h_sub := P.toRel_add_compatible (a + c) (b + c) (-c) habc
+  have h_a : (a + c) + -c = a := by
+    rw [CommRing.add_assoc, CommRing.add_right_neg, CommRing.add_zero]
+  have h_b : (b + c) + -c = b := by
+    rw [CommRing.add_assoc, CommRing.add_right_neg, CommRing.add_zero]
+  rw [h_a, h_b] at h_sub
+  exact h_sub
+
+/-- Mac Lane § 1.3: Multiplication of an inequality by a positive element. -/
+theorem PositiveCone.toRel_mul_pos_compatible :
+    IsMulPosCompatible P.toRel := by
+  intro a b c hab hc
+  dsimp [PositiveCone.toRel, PositiveCone.lt] at hab hc ⊢
+  have hc_pos : P.mem c := by
+    have hz : c - 0 = c := by
+      rw [CommRing.sub_eq_add_neg]
+      have hneg_zero : -(0 : R) = 0 := by
+        have h_add := CommRing.add_left_neg (0 : R)
+        rw [CommRing.add_zero] at h_add
+        exact h_add
+      rw [hneg_zero, CommRing.add_zero]
+    rw [← hz]
+    exact hc
+  have h_fact : b * c - a * c = (b - a) * c := by
+    rw [CommRing.sub_eq_add_neg, CommRing.sub_eq_add_neg, CommRing.right_distrib, CommRing.neg_mul]
+  rw [h_fact]
+  exact P.mul_closed hab hc_pos
+
+/-- Mac Lane § 1.3 Ex. 1(b): Subtraction inversion: a - x < a - y ↔ y < x. -/
+theorem PositiveCone.toRel_sub_inversion (a x y : R) :
+    P.toRel (a - x) (a - y) ↔ P.toRel y x := by
+  dsimp [PositiveCone.toRel, PositiveCone.lt]
+  have h_diff : (a - y) - (a - x) = x - y := by
+    have h1 : (a - y) - (a - x) = (a - y) + -(a - x) := CommRing.sub_eq_add_neg (a - y) (a - x)
+    have h2 : -(a - x) = x - a := CommRing.neg_sub x a
+    rw [h1, h2]
+    rw [CommRing.add_comm (a - y) (x - a)]
+    exact CommRing.diff_add_diff y a x
+  rw [h_diff]
+
+theorem mul_neg_diff (a b c : R) : (a - b) * -c = b * c - a * c := by
+  rw [CommRing.sub_eq_add_neg, CommRing.right_distrib]
+  rw [CommRing.neg_mul_neg]
+  rw [CommRing.add_comm]
+  rw [CommRing.sub_eq_add_neg]
+  rw [← CommRing.mul_neg]
+
+theorem toRel_mul_neg_of_gt (a b c : R) (hc : P.toRel c 0) (hba : P.toRel b a) :
+    P.toRel (a * c) (b * c) := by
+  dsimp [PositiveCone.toRel, PositiveCone.lt] at hba hc ⊢
+  have h_neg_c : P.mem (-c) := by
+    have hz : 0 - c = -c := by
+      rw [CommRing.sub_eq_add_neg, CommRing.zero_add]
+    rw [← hz]
+    exact hc
+  have h_prod : P.mem ((a - b) * -c) := P.mul_closed hba h_neg_c
+  rw [mul_neg_diff] at h_prod
+  exact h_prod
+
+/-- Mac Lane § 1.3 Ex. 1(c): Multiplication by a negative number inverts the inequality via Rel.converse. -/
+theorem PositiveCone.toRel_mul_neg_inversion (a b c : R) (hc : P.toRel c 0) :
+    P.toRel (a * c) (b * c) ↔ Rel.converse P.toRel a b := by
+  dsimp [Rel.converse]
+  constructor
+  · intro hab
+    rcases P.trichotomy (a - b) with (hpos | hzero | hneg)
+    · exact hpos.1
+    · have heq : a = b := by
+        have h1 : (a - b) + b = 0 + b := by rw [hzero.2.1]
+        rw [CommRing.zero_add, CommRing.sub_eq_add_neg, CommRing.add_assoc, CommRing.add_left_neg, CommRing.add_zero] at h1
+        exact h1
+      subst heq
+      dsimp [PositiveCone.toRel, PositiveCone.lt] at hab
+      rw [CommRing.sub_self] at hab
+      have h_zero_not : ¬ P.mem 0 := by
+        rcases P.trichotomy 0 with (h1 | h2 | h3)
+        · exact (h1.2.1 rfl).elim
+        · exact h2.1
+        · exact (h3.2.1 rfl).elim
+      exact (h_zero_not hab).elim
+    · have h_ba : P.toRel a b := by
+        dsimp [PositiveCone.toRel, PositiveCone.lt]
+        have h_neg_sub : -(a - b) = b - a := CommRing.neg_sub b a
+        rw [← h_neg_sub]
+        exact hneg.2.2
+      have h_rev := toRel_mul_neg_of_gt P b a c hc h_ba
+      have hasymm := P.toRel_asymm hab h_rev
+      exact hasymm.elim
+  · exact toRel_mul_neg_of_gt P a b c hc
+
+end RingTheorems
+
+
+
+
+
+section Returnability
+
+variable {R : Type u} [CommRing R] (Rrel : Rel R)
+
+/-- Birkhoff & Mac Lane [BM41] § 1.3 Ex. 8:
+    A relation satisfying Stratum A (Transitivity, Trichotomy) and Stratum B
+    (Additive Compatibility, Positive Multiplicative Compatibility) on a CommRing
+    induces a valid PositiveCone via unit-evaluation at zero: `P_R := {a | R 0 a}`. -/
+def relToPositiveCone (htrans : IsTrans Rrel) (htrich : IsTrichotomous Rrel)
+    (hadd : IsAddCompatible Rrel) (hmul : IsMulPosCompatible Rrel) : PositiveCone R where
+  mem a := Rrel 0 a
+  add_closed {x y} hx hy := by
+    have h1 : Rrel (0 + x) (y + x) := hadd 0 y x hy
+    rw [CommRing.zero_add, CommRing.add_comm y x] at h1
+    exact htrans hx h1
+  mul_closed {x y} hx hy := by
+    have h1 := hmul 0 y x hy hx
+    rw [CommRing.zero_mul, CommRing.mul_comm y x] at h1
+    exact h1
+  trichotomy x := by
+    rcases htrich 0 x with (h1 | h2 | h3)
+    · left
+      refine ⟨h1.1, ?_, ?_⟩
+      · intro heq; subst heq; exact (h1.2.1 rfl).elim
+      · intro h_neg
+        have h_add : Rrel (0 + x) (-x + x) := hadd 0 (-x) x h_neg
+        rw [CommRing.zero_add, CommRing.add_left_neg] at h_add
+        have h_loop := htrans h1.1 h_add
+        rcases htrich 0 0 with (t1 | t2 | t3)
+        · exact (t1.2.1 rfl).elim
+        · exact t2.1 h_loop
+        · exact (t3.2.1 rfl).elim
+    · right; left
+      refine ⟨h2.1, h2.2.1.symm, ?_⟩
+      · intro h_neg
+        have heq := h2.2.1.symm
+        subst heq
+        have h_neg_zero : -(0 : R) = 0 := by
+          have ha := CommRing.add_left_neg (0 : R)
+          rw [CommRing.add_zero] at ha
+          exact ha
+        rw [h_neg_zero] at h_neg
+        exact h2.1 h_neg
+    · right; right
+      have h_neg_x : Rrel 0 (-x) := by
+        have hx0 := h3.2.2
+        have h_shift := hadd x 0 (-x) hx0
+        rw [CommRing.add_right_neg, CommRing.zero_add] at h_shift
+        exact h_shift
+      refine ⟨h3.1, ?_, h_neg_x⟩
+      · intro heq; subst heq; exact (h3.2.1 rfl).elim
+
+/-- Mac Lane § 1.3 Ex. 8 Identification Theorem:
+    The induced difference relation from `relToPositiveCone` coincides identically with `Rrel`. -/
+theorem relToPositiveCone_recovers (htrans : IsTrans Rrel) (htrich : IsTrichotomous Rrel)
+    (hadd : IsAddCompatible Rrel) (hmul : IsMulPosCompatible Rrel) (a b : R) :
+    (relToPositiveCone Rrel htrans htrich hadd hmul).lt a b ↔ Rrel a b := by
+  dsimp [relToPositiveCone, PositiveCone.lt]
+  constructor
+  · intro h
+    have h1 := hadd 0 (b - a) a h
+    rw [CommRing.zero_add] at h1
+    have h_diff : (b - a) + a = b := by
+      rw [CommRing.sub_eq_add_neg, CommRing.add_assoc, CommRing.add_left_neg, CommRing.add_zero]
+    rw [h_diff] at h1
+    exact h1
+  · intro hab
+    have h1 := hadd a b (-a) hab
+    rw [CommRing.add_right_neg] at h1
+    have h_sub : b + -a = b - a := (CommRing.sub_eq_add_neg b a).symm
+    rw [h_sub] at h1
+    exact h1
+
+/-- Mac Lane § 1.3 Ex. 10: In any commutative ring with a PositiveCone,
+    zero divisors do not exist (cancellation law holds). -/
+theorem positiveCone_no_zero_divisors (P : PositiveCone R) (x y : R) (h : x * y = 0) :
+    x = 0 ∨ y = 0 := by
+  rcases Classical.em (x = 0) with rfl | hx
+  · left; rfl
+  · rcases Classical.em (y = 0) with rfl | hy
+    · right; rfl
+    · exfalso
+      have hx_cone : P.mem x ∨ P.mem (-x) := by
+        rcases P.trichotomy x with (h1 | h2 | h3)
+        · left; exact h1.1
+        · exact (hx h2.2.1).elim
+        · right; exact h3.2.2
+      have hy_cone : P.mem y ∨ P.mem (-y) := by
+        rcases P.trichotomy y with (h1 | h2 | h3)
+        · left; exact h1.1
+        · exact (hy h2.2.1).elim
+        · right; exact h3.2.2
+      have h_prod_pos : P.mem 0 := by
+        rcases hx_cone with hx_pos | hx_neg
+        · rcases hy_cone with hy_pos | hy_neg
+          · have hp := P.mul_closed hx_pos hy_pos
+            rw [h] at hp
+            exact hp
+          · have hp := P.mul_closed hx_pos hy_neg
+            rw [← CommRing.mul_neg, h] at hp
+            have h_neg_zero : -(0 : R) = 0 := by
+              have ha := CommRing.add_left_neg (0 : R)
+              rw [CommRing.add_zero] at ha
+              exact ha
+            rw [h_neg_zero] at hp
+            exact hp
+        · rcases hy_cone with hy_pos | hy_neg
+          · have hp := P.mul_closed hx_neg hy_pos
+            rw [← CommRing.neg_mul, h] at hp
+            have h_neg_zero : -(0 : R) = 0 := by
+              have ha := CommRing.add_left_neg (0 : R)
+              rw [CommRing.add_zero] at ha
+              exact ha
+            rw [h_neg_zero] at hp
+            exact hp
+          · have hp := P.mul_closed hx_neg hy_neg
+            rw [CommRing.neg_mul_neg, h] at hp
+            exact hp
+      rcases P.trichotomy 0 with (h1 | h2 | h3)
+      · exact (h1.2.1 rfl).elim
+      · exact h2.1 h_prod_pos
+      · exact (h3.2.1 rfl).elim
+
+end Returnability
+
+section BoundaryCounterModel
+
+def rankNat : Nat → Nat
+  | 0 => 0
+  | 1 => 2
+  | 2 => 1
+  | k + 3 => k + 3
+
+theorem rankNat_injective : ∀ a b : Nat, rankNat a = rankNat b → a = b
+  | 0, 0, _ => rfl
+  | 0, 1, h => by contradiction
+  | 0, 2, h => by contradiction
+  | 0, k + 3, h => by
+    dsimp [rankNat] at h
+    omega
+  | 1, 0, h => by contradiction
+  | 1, 1, _ => rfl
+  | 1, 2, h => by contradiction
+  | 1, k + 3, h => by
+    dsimp [rankNat] at h
+    omega
+  | 2, 0, h => by contradiction
+  | 2, 1, h => by contradiction
+  | 2, 2, _ => rfl
+  | 2, k + 3, h => by
+    dsimp [rankNat] at h
+    omega
+  | k + 3, 0, h => by
+    dsimp [rankNat] at h
+    omega
+  | k + 3, 1, h => by
+    dsimp [rankNat] at h
+    omega
+  | k + 3, 2, h => by
+    dsimp [rankNat] at h
+    omega
+  | j + 3, k + 3, h => by
+    dsimp [rankNat] at h
+    omega
+
+def swappedLt (a b : Nat) : Prop :=
+  rankNat a < rankNat b
+
+theorem swappedLt_trans : IsTrans swappedLt := by
+  intro a b c hab hbc
+  dsimp [swappedLt] at hab hbc ⊢
+  omega
+
+theorem swappedLt_irrefl : IsIrrefl swappedLt := by
+  intro a ha
+  dsimp [swappedLt] at ha
+  omega
+
+theorem swappedLt_asymm : IsAsymm swappedLt := by
+  intro a b hab hba
+  dsimp [swappedLt] at hab hba
+  omega
+
+theorem swappedLt_trichotomous : IsTrichotomous swappedLt := by
+  intro a b
+  dsimp [swappedLt]
+  rcases Nat.lt_trichotomy (rankNat a) (rankNat b) with (hab | heq | hba)
+  · left
+    refine ⟨hab, ?_, ?_⟩
+    · intro h; subst h; omega
+    · intro h; omega
+  · right; left
+    have heq_ab := rankNat_injective a b heq
+    refine ⟨?_, heq_ab, ?_⟩
+    · intro h; omega
+    · intro h; omega
+  · right; right
+    refine ⟨?_, ?_, hba⟩
+    · intro h; omega
+    · intro h; subst h; omega
+
+/-- Hilbertian Boundary Contract: A relation can satisfy ALL Stratum A properties
+    (transitivity, irreflexivity, asymmetry, trichotomy) yet provably FAIL additive
+    compatibility, demonstrating the strict logical independence of Stratum B. -/
+theorem swappedLt_not_add_compatible :
+    ¬ (∀ a b c : Nat, swappedLt a b → swappedLt (a + c) (b + c)) := by
+  intro hadd
+  have h21 : swappedLt 2 1 := by
+    dsimp [swappedLt, rankNat]
+    decide
+  have h32 := hadd 2 1 1 h21
+  dsimp [swappedLt, rankNat] at h32
+  revert h32
+  decide
+
+end BoundaryCounterModel
+
 end Exact.Ground.Order
