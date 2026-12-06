@@ -1,6 +1,6 @@
-import Exact.Category
-import Exact.Zero
-import Exact.Preadditive
+import Exact.Category.Core
+import Exact.Homological.Zero
+import Exact.Homological.Preadditive
 
 universe v u
 
