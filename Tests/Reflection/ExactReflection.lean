@@ -451,4 +451,21 @@ theorem test_testRelLt_toWeak_antisymm : IsAntisymm (Rel.toWeak testRelLt) :=
 theorem test_testRelLt_toWeak_total : IsTotal (Rel.toWeak testRelLt) :=
   toWeak_total test_testRelLt_trichotomous
 
+-- Domain A Unit 2 Reflection: Forward Bridge from Base to Relation
+theorem test_natPositiveAddBase_toRel_trans :
+    IsTrans natPositiveAddBase.toRel :=
+  AddOrderBase.toRel_trans Nat.add_assoc natPositiveAddBase
+
+theorem test_natPositiveAddBase_toRel_irrefl :
+    IsIrrefl natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_irrefl
+
+theorem test_natPositiveAddBase_toRel_asymm :
+    IsAsymm natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_asymm
+
+theorem test_natPositiveAddBase_toRel_trichotomous :
+    IsTrichotomous natPositiveAddBase.toRel :=
+  natPositiveAddBase_toRel_trichotomous
+
 end Tests.Reflection

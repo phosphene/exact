@@ -1,4 +1,4 @@
-import Batteries.Data.List.Basic
+import Exact.Ground.Order.Base
 
 universe u
 
@@ -237,5 +237,157 @@ theorem trichotomous_asymm {α : Type u} {R : Rel α} (h : IsTrichotomous R) :
   · exact h1.2.2 hyx
   · exact h2.1 hxy
   · exact h3.1 hxy
+
+
+
+/-!
+# Unit 2: The Forward Bridge (Base ──> Relation)
+
+Formalizes the genetic emergence of binary relations from operational substrates:
+- Track 1 (Meserve): AddOrderBase / MulOrderBase transition witnesses.
+- Track 2 (Mac Lane): PositiveCone difference ordering.
+-/
+
+section MeserveTrack
+
+variable {M : Type u}
+
+/-- Induced binary relation from an additive order base via Meserve transition witnesses. -/
+def AddOrderBase.toRel [Add M] (B : AddOrderBase M) : Rel M :=
+  fun a b => ∃ p, B.mem p ∧ b = a + p
+
+theorem AddOrderBase.toRel_trans [Add M] (h_assoc : ∀ x y z : M, (x + y) + z = x + (y + z))
+    (B : AddOrderBase M) : IsTrans B.toRel := by
+  intro a b c ⟨p, hp, hb⟩ ⟨q, hq, hc⟩
+  refine ⟨p + q, B.add_closed hp hq, ?_⟩
+  rw [hc, hb, h_assoc]
+
+/-- Induced binary relation from a multiplicative order base. -/
+def MulOrderBase.toRel [Mul M] (B : MulOrderBase M) : Rel M :=
+  fun a b => ∃ p, B.mem p ∧ b = a * p
+
+theorem MulOrderBase.toRel_trans [Mul M] (h_assoc : ∀ x y z : M, (x * y) * z = x * (y * z))
+    (B : MulOrderBase M) : IsTrans B.toRel := by
+  intro a b c ⟨p, hp, hb⟩ ⟨q, hq, hc⟩
+  refine ⟨p * q, B.mul_closed hp hq, ?_⟩
+  rw [hc, hb, h_assoc]
+
+/-- Concrete realization on Nat: additive order base relation is irreflexive. -/
+theorem natPositiveAddBase_toRel_irrefl :
+    IsIrrefl natPositiveAddBase.toRel := by
+  intro a ⟨p, hp, hb⟩
+  dsimp [natPositiveAddBase, OrderSubbase.mem] at hp
+  omega
+
+/-- Concrete realization on Nat: additive order base relation is asymmetric. -/
+theorem natPositiveAddBase_toRel_asymm :
+    IsAsymm natPositiveAddBase.toRel := by
+  intro a b ⟨p, hp, hb⟩ ⟨q, hq, ha⟩
+  dsimp [natPositiveAddBase, OrderSubbase.mem] at hp hq
+  omega
+
+/-- Concrete realization on Nat: additive order base relation is trichotomous. -/
+theorem natPositiveAddBase_toRel_trichotomous :
+    IsTrichotomous natPositiveAddBase.toRel := by
+  intro a b
+  rcases Nat.lt_trichotomy a b with (hab | rfl | hba)
+  · left
+    refine ⟨⟨b - a, ?_, ?_⟩, ?_, ?_⟩
+    · dsimp [natPositiveAddBase, OrderSubbase.mem]; omega
+    · omega
+    · intro heq; subst heq; omega
+    · intro ⟨q, hq, ha⟩; dsimp [natPositiveAddBase, OrderSubbase.mem] at hq; omega
+  · right; left
+    refine ⟨?_, rfl, ?_⟩
+    · intro ⟨p, hp, hb⟩; dsimp [natPositiveAddBase, OrderSubbase.mem] at hp; omega
+    · intro ⟨q, hq, ha⟩; dsimp [natPositiveAddBase, OrderSubbase.mem] at hq; omega
+  · right; right
+    refine ⟨?_, ?_, ⟨a - b, ?_, ?_⟩⟩
+    · intro ⟨p, hp, hb⟩; dsimp [natPositiveAddBase, OrderSubbase.mem] at hp; omega
+    · intro heq; subst heq; omega
+    · dsimp [natPositiveAddBase, OrderSubbase.mem]; omega
+    · omega
+
+end MeserveTrack
+
+section MacLaneTrack
+
+variable {R : Type u} [CommRing R] (P : PositiveCone R)
+
+/-- Mac Lane § 1.3: "the relation a < b holds if and only if the difference b - a is a positive integer."
+    Detached binary relation induced by a positive cone. -/
+def PositiveCone.toRel : Rel R :=
+  fun a b => P.lt a b
+
+theorem PositiveCone.toRel_trans :
+    IsTrans P.toRel := by
+  intro a b c hab hbc
+  exact P.lt_trans hab hbc
+
+theorem PositiveCone.toRel_irrefl :
+    IsIrrefl P.toRel := by
+  intro a ha
+  exact P.lt_irrefl a ha
+
+theorem PositiveCone.toRel_asymm :
+    IsAsymm P.toRel := by
+  intro a b hab
+  exact P.lt_asymm hab
+
+theorem diff_eq_zero_iff (a b : R) : b - a = 0 ↔ a = b := by
+  constructor
+  · intro h
+    have h1 : (b - a) + a = 0 + a := by rw [h]
+    rw [CommRing.zero_add] at h1
+    rw [CommRing.sub_eq_add_neg] at h1
+    rw [CommRing.add_assoc, CommRing.add_left_neg, CommRing.add_zero] at h1
+    exact h1.symm
+  · rintro rfl
+    exact CommRing.sub_self a
+
+theorem PositiveCone.toRel_trichotomous :
+    IsTrichotomous P.toRel := by
+  intro a b
+  rcases P.trichotomy (b - a) with (hpos | hzero | hneg)
+  · left
+    refine ⟨hpos.1, ?_, ?_⟩
+    · intro heq
+      subst heq
+      have hz : a - a = 0 := CommRing.sub_self a
+      have hp := hpos.1
+      have hne := hpos.2.1
+      exact hne hz
+    · intro hba
+      exact P.lt_asymm hpos.1 hba
+  · right; left
+    have heq : a = b := (diff_eq_zero_iff a b).mp hzero.2.1
+    refine ⟨?_, heq, ?_⟩
+    · intro hab
+      have hz : b - a = 0 := hzero.2.1
+      have hnot : ¬ P.mem (b - a) := hzero.1
+      exact hnot hab
+    · intro hba
+      have heq_ba : a - b = 0 := by
+        have h_symm := heq.symm
+        exact (diff_eq_zero_iff b a).mpr h_symm
+      have h_neg_sub : -(b - a) = a - b := CommRing.neg_sub a b
+      have hnot_neg : ¬ P.mem (-(b - a)) := hzero.2.2
+      rw [h_neg_sub] at hnot_neg
+      exact hnot_neg hba
+  · right; right
+    have hba_pos : P.mem (a - b) := by
+      have hneg_sub : -(b - a) = a - b := CommRing.neg_sub a b
+      rw [← hneg_sub]
+      exact hneg.2.2
+    refine ⟨?_, ?_, hba_pos⟩
+    · intro hab
+      exact P.lt_asymm hba_pos hab
+    · intro heq
+      subst heq
+      have hz : a - a = 0 := CommRing.sub_self a
+      have hne := hneg.2.1
+      exact hne hz
+
+end MacLaneTrack
 
 end Exact.Ground.Order
