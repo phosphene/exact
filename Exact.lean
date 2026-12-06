@@ -30,5 +30,7 @@ Chapter VIII ("Abelian Categories", pp. 190–210), David A. Buchsbaum (1955), a
 - `Exact.Preadditive`: Preadditive / Ab-categories with abelian group hom-sets and bilinear composition.
 - `Exact.Equalizer`: General equalizers/coequalizers and their bi-directional equivalence with kernels/cokernels of differences.
 - `Exact.Limit.Pullback`: Categorical pullbacks (`IsPullback`), pullback of monics is monic (`pullback_mono_of_mono`), preadditive biproduct kernel construction (`pullbackOfBiproductKernel`), and difference epicity (`diff_is_epi_of_f_epi`, Mac Lane VIII.4 Prop 2).
+- `Exact.Limit.Pushout`: Categorical pushouts (`IsPushout`), pushout of epis is epi (`pushout_epi_of_epi`), preadditive biproduct cokernel construction (`pushoutOfBiproductCokernel`), difference monicity (`diff_is_mono_of_f_mono`), and pushout of monics is monic in abelian categories (`pushout_mono_of_mono_in_abelian`, Mac Lane VIII.4 Prop 2 Dual).
 - `Exact.Diagram.FiveLemma`: The Short Five Lemma without elements: `short_five_mono` (monic half), `short_five_epi` (epic half), and `short_five_iso` (isomorphism synthesis, Mac Lane VIII.4 Lemma 1).
+- `Exact.Diagram.Snake`: The Snake Lemma & Connecting Homomorphism: central spine (`SnakeConnectingData`), construction of the connecting arrow `δ : Ke h ⟶ Co f` (`snake_connecting_hom`, Mac Lane VIII.4, p. 207), and uniqueness (`snake_connecting_hom_unique`).
 -/

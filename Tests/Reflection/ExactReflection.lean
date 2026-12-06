@@ -192,4 +192,50 @@ noncomputable example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj A' B
     Iso C B B' :=
   short_five_iso m e hm he m' e' hm' he' f g h hSq1 hSq2 isoF hfEq isoH hhEq
 
+-- Verify compile-time reflection for Categorical Pushouts (Mac Lane III.4, V.7, VIII.4 Prop 2 Dual)
+example [Category C] {A B C_obj P : C} (f : A ⟶ B) (g : A ⟶ C_obj)
+    (i₁ : B ⟶ P) (i₂ : C_obj ⟶ P) (po : IsPushout f g i₁ i₂)
+    [hf : IsEpi f] :
+    IsEpi i₂ :=
+  pushout_epi_of_epi f g i₁ i₂ po
+
+example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct B C_obj)
+    (f : A ⟶ B) [IsMono f] (g : A ⟶ C_obj) :
+    IsMono (f ≫ bip.i₁ - g ≫ bip.i₂) :=
+  diff_is_mono_of_f_mono bip f g
+
+example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct B C_obj)
+    (f : A ⟶ B) (g : A ⟶ C_obj)
+    {Q : C} (q : bip.pt ⟶ Q) (hq : IsCokernel (f ≫ bip.i₁ - g ≫ bip.i₂) q) :
+    IsPushout f g (bip.i₁ ≫ q) (bip.i₂ ≫ q) :=
+  pushoutOfBiproductCokernel bip f g q hq
+
+example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct B C_obj)
+    (f : A ⟶ B) [IsMono f] (g : A ⟶ C_obj)
+    {P : C} (q : bip.pt ⟶ P) (hq : IsCokernel (f ≫ bip.i₁ - g ≫ bip.i₂) q)
+    {K : C} (k : K ⟶ bip.pt) (hk : IsKernel (f ≫ bip.i₁ - g ≫ bip.i₂) q) :
+    IsMono (bip.i₂ ≫ q) :=
+  pushout_mono_of_mono_in_abelian bip f g q hq k hk
+
+-- Verify compile-time reflection for The Snake Lemma & Connecting Homomorphism (Mac Lane VIII.4, p. 207)
+example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
+    (m : A ⟶ B) (e : B ⟶ C_obj)
+    (m' : A' ⟶ B') (e' : B' ⟶ C'_obj)
+    (f : A ⟶ A') (g : B ⟶ B') (h : C_obj ⟶ C'_obj)
+    (hSq1 : m ≫ g = f ≫ m') (hSq2 : e ≫ h = g ≫ e')
+    (data : SnakeConnectingData m e m' e' f g h) :
+    { δ : data.c₀ ⟶ data.a₁ // data.u ≫ δ ≫ data.u' = data.k' ≫ g ≫ data.p' } :=
+  snake_connecting_hom m e m' e' f g h hSq1 hSq2 data
+
+example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
+    (m : A ⟶ B) (e : B ⟶ C_obj)
+    (m' : A' ⟶ B') (e' : B' ⟶ C'_obj)
+    (f : A ⟶ A') (g : B ⟶ B') (h : C_obj ⟶ C'_obj)
+    (data : SnakeConnectingData m e m' e' f g h)
+    (δ₁ δ₂ : data.c₀ ⟶ data.a₁)
+    (h₁ : data.u ≫ δ₁ ≫ data.u' = data.k' ≫ g ≫ data.p')
+    (h₂ : data.u ≫ δ₂ ≫ data.u' = data.k' ≫ g ≫ data.p') :
+    δ₁ = δ₂ :=
+  snake_connecting_hom_unique m e m' e' f g h data δ₁ δ₂ h₁ h₂
+
 end Tests.Reflection
