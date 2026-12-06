@@ -1,5 +1,5 @@
-import Exact.Category
-import Exact.Zero
+import Exact.Category.Core
+import Exact.Homological.Zero
 
 universe v u
 

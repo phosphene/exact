@@ -1,9 +1,9 @@
-import Exact.Category
-import Exact.Morphism
-import Exact.Zero
-import Exact.Kernel
-import Exact.Preadditive
-import Exact.Biproduct
+import Exact.Category.Core
+import Exact.Category.Morphism
+import Exact.Homological.Zero
+import Exact.Homological.Kernel
+import Exact.Homological.Preadditive
+import Exact.Homological.Biproduct
 
 universe v u
 

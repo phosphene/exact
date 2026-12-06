@@ -1,5 +1,5 @@
-import Exact.Category
-import Exact.Functor
+import Exact.Category.Core
+import Exact.Functor.Core
 
 universe u1 u2 v1 v2
 

@@ -1,5 +1,5 @@
-import Exact.Category
-import Exact.Free
+import Exact.Category.Core
+import Exact.Syntax.Free
 
 universe v1 v2 u1 u2 u v
 

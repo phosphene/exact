@@ -1,4 +1,4 @@
-import Exact.Category
+import Exact.Category.Core
 
 universe v u
 

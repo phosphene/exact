@@ -1,5 +1,5 @@
-import Exact.Diagram.FiveLemma
-import Exact.Diagram.Snake
+import Exact.Homological.Diagram.FiveLemma
+import Exact.Homological.Diagram.Snake
 
 /-!
 # Exact.Diagram (Diagram Lemmas in Abelian Categories)

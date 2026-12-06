@@ -1,8 +1,8 @@
-import Exact.Category
-import Exact.Morphism
-import Exact.Zero
-import Exact.Kernel
-import Exact.Equalizer
+import Exact.Category.Core
+import Exact.Category.Morphism
+import Exact.Homological.Zero
+import Exact.Homological.Kernel
+import Exact.Homological.Equalizer
 
 universe v u
 

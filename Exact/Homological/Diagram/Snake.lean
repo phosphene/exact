@@ -1,13 +1,13 @@
-import Exact.Category
-import Exact.Morphism
-import Exact.Zero
-import Exact.Kernel
-import Exact.Preadditive
-import Exact.Equalizer
-import Exact.Biproduct
-import Exact.Abelian
-import Exact.Limit.Pullback
-import Exact.Limit.Pushout
+import Exact.Category.Core
+import Exact.Category.Morphism
+import Exact.Homological.Zero
+import Exact.Homological.Kernel
+import Exact.Homological.Preadditive
+import Exact.Homological.Equalizer
+import Exact.Homological.Biproduct
+import Exact.Homological.Abelian
+import Exact.Homological.Limit.Pullback
+import Exact.Homological.Limit.Pushout
 
 universe v u
 
