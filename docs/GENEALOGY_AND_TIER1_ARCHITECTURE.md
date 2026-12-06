@@ -145,50 +145,10 @@ The study of order relations in `Exact.Ground.Order` is grounded directly in thr
 
 ## VI. Specification for `Exact/Ground/Order/`
 
-Domain A is organized into five submodules with a strict linear dependency DAG:
-
-### 1. `Exact/Ground/Order/Witness.lean`
-- **Source:** Meserve (§1-13).
-- **Core Constructs:**
-  - `HasAdditiveWitness (M : Type u) [Add M]`: $a \prec b \iff \exists c \in M^+, a + c = b$.
-  - Inductive trichotomy proof on `Nat`: `nat_trichotomy_inductive`.
-  - Associativity generating transitivity: $(a + c_1) + c_2 = a + (c_1 + c_2)$.
-  - Cancellation forcing witness uniqueness (proof-irrelevance collapse).
-
-### 2. `Exact/Ground/Order/Cone.lean`
-- **Source:** Birkhoff & Mac Lane (`[BM41]` §1.3).
-- **Core Constructs:**
-  - `PositiveCone (R : Type u) [Ring R]`: Additive closure, multiplicative closure, and trichotomy partition $R = P \uplus \{0\} \uplus (-P)$.
-  - Derived relations: $a <_P b \iff (b - a) \in P$ and $a \le_P b \iff (b - a) \in P \lor b = a$.
-  - Transitivity derived via ring arithmetic: $(c - b) + (b - a) = c - a$.
-  - Mac Lane’s Theorem 2: $a \ne 0 \implies a^2 \in P$, and corollary $1 \in P$.
-  - Kneebone limiting counter-realization: `complex_obstruction` (no ring with $i^2 = -1$ admits a positive cone).
-
-### 3. `Exact/Ground/Order/Relation.lean`
-- **Source:** Hausdorff (1914), Meserve (§1-13), Kneebone (`[Kn63]` Ch. 7).
-- **Core Constructs:**
-  - `StrictOrder α` (irreflexivity, transitivity) and `StrictLinearOrder α` (adding comparability).
-  - `Preorder α` (reflexivity, transitivity) and `Poset α` (adding antisymmetry).
-  - Bridges: `Preorder.ofStrict` ($a \le b \iff a < b \lor a = b$) and `StrictOrder.ofWeak` ($a < b \iff a \le b \land a \ne b$).
-  - Equivalence of mutual bounds: $x \sim y \iff x \le y \land y \le x$.
-  - Hilbertian independence: two-element indiscrete preorder model proving antisymmetry is independent.
-  - The quotient poset $P / \sim$ where antisymmetry is a proved theorem.
-
-### 4. `Exact/Ground/Order/Lattice.lean`
-- **Source:** Birkhoff (`[BM41]` Ch. XI).
-- **Core Constructs:**
-  - Universal bounding predicates: `IsMeet P a b m` and `IsJoin P a b j`.
-  - Uniqueness up to equivalence in preorders ($m_1 \sim m_2$).
-  - Uniqueness in posets via antisymmetry squeeze ($m_1 = m_2$).
-  - Order duality: `OrderDual P` with $(P^{\mathrm{op}})^{\mathrm{op}} = P$.
-  - Duality theorem: meets in $P$ are joins in $P^{\mathrm{op}}$.
-
-### 5. `Exact/Ground/Order/Galois.lean`
-- **Source:** Ore (1944), Mac Lane (`[BM41]`).
-- **Core Constructs:**
-  - `MonotoneMap P Q`: Order-preserving mappings.
-  - `GaloisConnection f g`: $f(x) \le y \iff x \le g(y)$.
-  - Adjoint unit $\eta : x \le g(f(x))$ and counit $\varepsilon : f(g(y)) \le y$.
-  - Idempotent triangles: $f(g(f(x))) \sim f(x)$ and $g(f(g(y))) \sim g(y)$.
-  - Antisymmetry squeeze: $c(c(x)) = c(x)$ for closure operator $c = g \circ f$ on posets.
-  - Bound preservation: $f$ preserves joins, $g$ preserves meets.
+The earlier five-file sketch was revised to eliminate proof-theoretic jargon at the root, introduce raw relational calculus before assembled orderings, include non-linear concrete realizations ($\mathbb{N}$ and $\mathbb{Z}$ divisibility), and incorporate Meserve's internal returnability. The resulting six-module DAG is specified in full detail in [`docs/DOMAIN_A_SPECIFICATION.md`](DOMAIN_A_SPECIFICATION.md):
+1. `Exact/Ground/Order/Base.lean` (`OrderSubbase`, `OrderBase`, and `PositiveCone` generating binary comparisons).
+2. `Exact/Ground/Order/Relation.lean` (Detached raw binary relations $R : \alpha \to \alpha \to \text{Prop}$, relational operations, atomic properties).
+3. `Exact/Ground/Order/Ordering.lean` (`Preorder`, `Poset`, `StrictOrder`, `LinearOrder`, strict/weak bridges, $\mathbb{N}$ vs. $\mathbb{Z}$ divisibility, quotient reflection $P / {\sim}$).
+4. `Exact/Ground/Order/Lattice.lean` (`OrderDual`, universal extrema `IsMeet` and `IsJoin`, lattice realizations).
+5. `Exact/Ground/Order/Galois.lean` (Monotone maps, Galois connections, adjoint units/counits, closure operators).
+6. `Exact/Ground/Order/Return.lean` (Internal returnability: recovering `PositiveCone` from ordered rings, `Poset` from `Preorder`, closure isomorphism).

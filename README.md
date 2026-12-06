@@ -12,6 +12,7 @@ A pure, standalone formalization of **Exact and Abelian Categories** in **Lean 4
 
 ## Architectural & Methodological Foundations
 - **Foundational Treatise & Methodology:** Detailed in [`docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md`](docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md).
+- **Domain A Architectural Specification:** Detailed in [`docs/DOMAIN_A_SPECIFICATION.md`](docs/DOMAIN_A_SPECIFICATION.md) (revised six-module architecture: `Base` -> `Relation` -> `Ordering` -> `Lattice` -> `Galois` -> `Return`).
 - **Genealogical Provenance:**
   - **G. T. Kneebone (1952, 1963):** *Algebraic Projective Geometry* and *Mathematical Logic and the Foundations of Mathematics* (the dialectic of realization, detachment by degrees, and the warning against the "dressing-room fallacy").
   - **Bruce E. Meserve (1953, 1955):** *Fundamental Concepts of Algebra* and *Fundamental Concepts of Geometry* (returnability via deductive re-derivation, order as transition witness).
