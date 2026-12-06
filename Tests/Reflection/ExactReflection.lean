@@ -16,6 +16,8 @@ Tests:
 10. Mac Lane VIII.3: Abelian category epi-monic factorization, mediator, and First Isomorphism Theorem.
 11. Mac Lane VIII.4: Categorical pullback construction via biproduct difference kernels and epic preservation.
 12. Mac Lane VIII.4: The Short Five Lemma (monic, epic, and isomorphism).
+13. Mac Lane VIII.4: Categorical pushout construction and the Snake Lemma connecting homomorphism.
+14. Phosphene Genealogical Unit Tests UT-01 to UT-06 (Kneebone, Birkhoff-Mac Lane, Eilenberg-Mac Lane).
 -/
 
 namespace Tests.Reflection
@@ -237,5 +239,147 @@ example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
     (h₂ : data.u ≫ δ₂ ≫ data.u' = data.k' ≫ g ≫ data.p') :
     δ₁ = δ₂ :=
   snake_connecting_hom_unique m e m' e' f g h data δ₁ δ₂ h₁ h₂
+
+-- =========================================================================
+-- PHOSPHENE GENEALOGICAL UNIT TEST SUITE (UT-01 to UT-06)
+-- Standards: [Kn63] Ch. 7, [BM41], [EM45], [ML63], [BM67], [CWM71]
+-- =========================================================================
+
+-- UT-01: Preorder / Lattice dual category synthesis ([BM41] Ch. XI.2-3)
+class SimplePreorder (α : Type u) where
+  le : α → α → Prop
+  refl (x : α) : le x x
+  trans {x y z : α} : le x y → le y z → le x z
+
+instance (P : Type u) [P_inst : SimplePreorder P] : Quiver.{0} P where
+  Hom x y := PLift (P_inst.le x y)
+
+instance (P : Type u) [P_inst : SimplePreorder P] : HasId.{0} P where
+  id x := ⟨P_inst.refl x⟩
+
+instance (P : Type u) [P_inst : SimplePreorder P] : HasComp.{0} P where
+  comp f g := ⟨P_inst.trans f.down g.down⟩
+
+instance (P : Type u) [SimplePreorder P] : IsAssociative P where
+  assoc _ _ _ := rfl
+
+instance (P : Type u) [SimplePreorder P] : IsLeftUnital P where
+  id_comp _ := rfl
+
+instance (P : Type u) [SimplePreorder P] : IsRightUnital P where
+  comp_id _ := rfl
+
+instance (P : Type u) [SimplePreorder P] : IsUnital P where
+
+instance (P : Type u) [SimplePreorder P] : Category.{0} P where
+
+-- Verification Goal UT-01: Verify Category (Op P) synthesizes automatically via inferInstance
+example (P : Type u) [SimplePreorder P] : Category.{0} (Op P) := inferInstance
+
+-- UT-02: Identity uniqueness without associativity ([BM41] Ch. VI.2, [Kn63] Ch. 7)
+-- Verification Goal UT-02: Prove uniqueness of HasId using ONLY left and right unit laws
+theorem ut02_id_unique {Obj : Type u} [Quiver.{v} Obj] [HasComp.{v} Obj]
+    (id1 id2 : (X : Obj) → (X ⟶ X))
+    (hL : ∀ {X Y : Obj} (f : X ⟶ Y), id1 X ≫ f = f)
+    (hR : ∀ {X Y : Obj} (f : X ⟶ Y), f ≫ id2 Y = f)
+    (X : Obj) : id1 X = id2 X := by
+  calc
+    id1 X = id1 X ≫ id2 X := (hR (id1 X)).symm
+    _ = id2 X := hL (id2 X)
+
+-- UT-03: Two-vertex walking arrow graph (Bool) and Path.append_assoc ([BM41] Ch. VI.12, [BM67] Ch. II.7)
+-- Verification Goal UT-03: Path.append_assoc holds strictly by word induction with zero quotients
+inductive WalkingEdge : Bool → Bool → Type where
+  | arr : WalkingEdge false true
+
+instance : Quiver.{0} Bool where
+  Hom := WalkingEdge
+
+example (p : Path false false) (q : Path false true) (r : Path true true) :
+    Path.append (Path.append p q) r = Path.append p (Path.append q r) :=
+  Path.append_assoc p q r
+
+-- UT-04: Free category universal evaluation ([BM67] Ch. II.7, [CWM71] Ch. II.7)
+-- Verification Goal UT-04: Universal extension of any Prefunctor G C to Functor (FreeCat G) C
+example {G : Type u} [Quiver.{v} G] {C : Type u1} [Category.{v1} C]
+    (F : Prefunctor G C) : Functor (FreeCat G) C :=
+  evalFreeFunctor F
+
+-- UT-05: Product and Coproduct Universal Arrows ([BM67] Ch. IV.3 & IX.2, [CWM71] Ch. III.1)
+instance : Quiver.{u} (Type u) where
+  Hom X Y := X → Y
+
+instance : HasComp.{u} (Type u) where
+  comp f g := g ∘ f
+
+instance : Quiver.{u} (Type u × Type u) where
+  Hom X Y := (X.1 → Y.1) × (X.2 → Y.2)
+
+instance : HasComp.{u} (Type u × Type u) where
+  comp f g := (g.1 ∘ f.1, g.2 ∘ f.2)
+
+def DiagPrefunctor : Prefunctor (Type u) (Type u × Type u) where
+  obj X := (X, X)
+  map h := (h, h)
+
+-- Verification Goal UT-05a: Coproduct satisfies IsUniversalArrow for diagonal functor
+theorem ut05_coprod_universal (A B : Type u) :
+    IsUniversalArrow DiagPrefunctor (A, B) (A ⊕ B) (Sum.inl, Sum.inr) where
+  exists_unique {d} f := by
+    let f_bar : A ⊕ B → d := Sum.elim f.1 f.2
+    refine ⟨f_bar, ?_, ?_⟩
+    · dsimp [HasComp.comp, DiagPrefunctor]
+      apply Prod.ext
+      · funext a; rfl
+      · funext b; rfl
+    · intro g hg
+      have h1 : g ∘ Sum.inl = f.1 := congrArg Prod.fst hg
+      have h2 : g ∘ Sum.inr = f.2 := congrArg Prod.snd hg
+      funext x
+      cases x with
+      | inl a =>
+        show g (Sum.inl a) = f.1 a
+        rw [← Function.comp_apply (f := g) (g := Sum.inl), h1]
+      | inr b =>
+        show g (Sum.inr b) = f.2 b
+        rw [← Function.comp_apply (f := g) (g := Sum.inr), h2]
+
+-- Verification Goal UT-05b: Cartesian Product satisfies IsUniversalArrowFrom (co-universal arrow) for diagonal functor
+theorem ut05_prod_universal (A B : Type u) :
+    IsUniversalArrowFrom DiagPrefunctor (A × B) (A, B) (Prod.fst, Prod.snd) where
+  exists_unique {d} g := by
+    let g_bar : d → A × B := fun x => (g.1 x, g.2 x)
+    refine ⟨g_bar, ?_, ?_⟩
+    · dsimp [HasComp.comp, DiagPrefunctor]
+      apply Prod.ext
+      · funext x; rfl
+      · funext x; rfl
+    · intro h hh
+      have h1 : Prod.fst ∘ h = g.1 := congrArg Prod.fst hh
+      have h2 : Prod.snd ∘ h = g.2 := congrArg Prod.snd hh
+      funext x
+      apply Prod.ext
+      · show (Prod.fst ∘ h) x = g.1 x
+        rw [h1]
+      · show (Prod.snd ∘ h) x = g.2 x
+        rw [h2]
+
+-- UT-06: Product-Exponential Currying Adjunction in Type ([ML63] Ch. V, [BM67] Ch. IX.4, [CWM71] Ch. IV.1)
+def ProdFunctor (B : Type u) : Prefunctor (Type u) (Type u) where
+  obj X := X × B
+  map f := fun (x, b) => (f x, b)
+
+def ExpFunctor (B : Type u) : Prefunctor (Type u) (Type u) where
+  obj Y := B → Y
+  map h := fun f b => h (f b)
+
+-- Verification Goal UT-06: Instantiate Adjunction (ProdFunctor B) (ExpFunctor B) in Type
+def ut06_currying (B : Type u) : Adjunction (ProdFunctor B) (ExpFunctor B) where
+  homEquivLeft f := fun x b => f (x, b)
+  homEquivRight g := fun (x, b) => g x b
+  left_inv _ := rfl
+  right_inv _ := rfl
+  natural_left _ _ := rfl
+  natural_right _ _ := rfl
 
 end Tests.Reflection
