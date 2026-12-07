@@ -47,13 +47,19 @@ class IsAssociative (obj : Type u) [Quiver.{v} obj] [HasComp.{v} obj] : Prop whe
   assoc {W X Y Z : obj} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     (f ≫ g) ≫ h = f ≫ (g ≫ h)
 
+attribute [simp] IsAssociative.assoc
+
 /-- Layer 2b: Left unit law for identity morphisms. -/
 class IsLeftUnital (obj : Type u) [Quiver.{v} obj] [HasId.{v} obj] [HasComp.{v} obj] : Prop where
   id_comp {X Y : obj} (f : X ⟶ Y) : 𝟙 X ≫ f = f
 
+attribute [simp] IsLeftUnital.id_comp
+
 /-- Layer 2c: Right unit law for identity morphisms. -/
 class IsRightUnital (obj : Type u) [Quiver.{v} obj] [HasId.{v} obj] [HasComp.{v} obj] : Prop where
   comp_id {X Y : obj} (f : X ⟶ Y) : f ≫ 𝟙 Y = f
+
+attribute [simp] IsRightUnital.comp_id
 
 /-- Layer 2d: Combined two-sided unitality. -/
 class IsUnital (obj : Type u) [Quiver.{v} obj] [HasId.{v} obj] [HasComp.{v} obj] : Prop extends
