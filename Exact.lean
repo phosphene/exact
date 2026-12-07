@@ -3,6 +3,7 @@ import Exact.Ground.Order.Relation
 import Exact.Ground.Order.WellOrdered
 import Exact.Ground.Order.Ordering
 import Exact.Ground.Order.Lattice
+import Exact.Ground.Order.Galois
 import Exact.Category.Core
 import Exact.Category.Morphism
 import Exact.Syntax.Free
@@ -51,6 +52,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
     `Core`, `Strict`, `Bridge`, `Equivalence`, `Quotient` (poset reflection), and `Models`.
   - `Exact.Ground.Order.Lattice`: Order duality and universal extrema ([BM41] Ch. XI.6-7), decomposed into
     `Dual`, `Universal`, `OrderLattice`, `Consistency`, `Hierarchy`, and `Realizations` (`Linear`, `Div`, `Set`, `Obstructions`).
+  - `Exact.Ground.Order.Galois`: Galois connections and closure operators ([BM41] Ch. XI, XV), decomposed into
+    `Map`, `Connection`, `UnitCounit`, `Closure`, `Preservation`, and `Realizations` (`Image`, `Bounds`).
 
 - **Tier III: Atomic Erlangen Stratification (`Exact.Category`)**
   Atomic, unbundled categorical primitives satisfying Hilbertian axiomatic independence:

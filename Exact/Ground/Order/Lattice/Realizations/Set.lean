@@ -23,7 +23,8 @@ variable {α : Type u}
 def Subset (A B : α → Prop) : Prop :=
   ∀ x, A x → B x
 
-local instance : LE (α → Prop) where
+/-- Canonical LE instance on predicates/sets. -/
+@[instance_reducible] instance instLEForallProp : LE (α → Prop) where
   le := Subset
 
 /-- Set / Predicate intersection: `A ∩ B := fun x => A x ∧ B x`. -/
