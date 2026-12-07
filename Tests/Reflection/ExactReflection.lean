@@ -511,4 +511,16 @@ theorem test_induction_theorem_typechecks {R : Type} [CommRing R] (P : PositiveC
     ∀ x, P.mem x → S x :=
   induction_of_well_ordered P S h1 h_step h_wo hS_sub
 
+-- Domain A Ordering Reflection: Poset Reflection and Boundaries
+@[instance_reducible] def test_poset_reflection_typechecks {α : Type} [Preorder α] :
+    Poset (PosetReflection α) :=
+  inferInstance
+
+theorem test_intDvd_fails_antisymm : ¬ IsAntisymm (α := Int) intDvd :=
+  intDvd_not_antisymm
+
+theorem test_bridge_roundtrips {α : Type} {lt : Rel α} (hirr : IsIrrefl lt) :
+    ofWeak (ofStrict lt) = lt :=
+  ofWeak_ofStrict_roundtrip hirr
+
 end Tests.Reflection
