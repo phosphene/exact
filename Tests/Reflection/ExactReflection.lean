@@ -523,4 +523,12 @@ theorem test_bridge_roundtrips {α : Type} {lt : Rel α} (hirr : IsIrrefl lt) :
     ofWeak (ofStrict lt) = lt :=
   ofWeak_ofStrict_roundtrip hirr
 
+-- Domain A Lattice Reflection: Universal Extrema, Consistency, and Obstructions
+theorem test_bowtie_has_no_join : ¬ ∃ j : Bowtie, IsJoin Bowtie.a1 Bowtie.a2 j :=
+  Bowtie.bowtie_no_join
+
+theorem test_consistency_principle {L : Type} [OrderLattice L] (a b : L) :
+    OrderLattice.inf a b = a ↔ OrderLattice.sup a b = b :=
+  inf_eq_iff_sup_eq a b
+
 end Tests.Reflection
