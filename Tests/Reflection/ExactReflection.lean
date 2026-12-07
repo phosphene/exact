@@ -531,4 +531,18 @@ theorem test_consistency_principle {L : Type} [OrderLattice L] (a b : L) :
     OrderLattice.inf a b = a ↔ OrderLattice.sup a b = b :=
   inf_eq_iff_sup_eq a b
 
+-- Domain A Galois Reflection: Adjunctions, Closure Operators, and Defect Sentinels
+theorem test_image_preimage_is_galois {α β : Type} (φ : α → β) :
+    IsGalois (P := α → Prop) (Q := β → Prop) (image φ) (preimage φ) :=
+  image_preimage_galois φ
+
+theorem test_galois_roundtrip_is_closure {P Q : Type} [Poset P] [Preorder Q]
+    {l : P → Q} {u : Q → P} (h : IsGalois l u) :
+    IsClosureOp (u ∘ l) :=
+  galois_isClosureOp h
+
+theorem test_bounds_is_antitone_galois {P : Type} [Preorder P] :
+    IsAntitoneGalois (P := P → Prop) (Q := P → Prop) upperBounds lowerBounds :=
+  bounds_antitone_galois
+
 end Tests.Reflection
