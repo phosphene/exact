@@ -19,20 +19,26 @@ Defines the algebraic compatibility predicates for binary relations:
 
 namespace Exact.Ground.Order
 
+section Compatibility
+
+variable {α : Type u}
+
 /-- Additive translation compatibility: a < b → a + c < b + c. -/
-def IsAddCompatible {α : Type u} [Add α] (R : Rel α) : Prop :=
+def IsAddCompatible [Add α] (R : Rel α) : Prop :=
   ∀ a b c, R a b → R (a + c) (b + c)
 
 /-- Additive cancellation compatibility: a + c < b + c → a < b. -/
-def IsAddCancelCompatible {α : Type u} [Add α] (R : Rel α) : Prop :=
+def IsAddCancelCompatible [Add α] (R : Rel α) : Prop :=
   ∀ a b c, R (a + c) (b + c) → R a b
 
 /-- Multiplicative positive compatibility: a < b → 0 < c → ac < bc. -/
-def IsMulPosCompatible {α : Type u} [Mul α] [Zero α] (R : Rel α) : Prop :=
+def IsMulPosCompatible [Mul α] [Zero α] (R : Rel α) : Prop :=
   ∀ a b c, R a b → R 0 c → R (a * c) (b * c)
 
 /-- General monoid left-compatibility: a < b → ca < cb. -/
-def IsLeftMulCompatible {α : Type u} [Mul α] (R : Rel α) : Prop :=
+def IsLeftMulCompatible [Mul α] (R : Rel α) : Prop :=
   ∀ c a b, R a b → R (c * a) (c * b)
+
+end Compatibility
 
 end Exact.Ground.Order

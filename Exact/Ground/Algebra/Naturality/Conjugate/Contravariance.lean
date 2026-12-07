@@ -23,7 +23,7 @@ variable [Module R M] [Module R N] [Module R P]
 
 /-- Induced mapping of identity is identity: T(e_M) = e_{T(M)} (Mac Lane 1945, p. 232). -/
 theorem inducedConjugate_id (t : Conjugate R M) :
-    inducedConjugate (idLinear R M) t = t := by
+    inducedConjugate (idLinear (R := R) M) t = t := by
   apply LinearMap.ext; intro x; rfl
 
 /-- Induced mapping of composition reverses order: T(g ∘ f) = T(f) ∘ T(g) (Mac Lane 1945, eq. 2). -/

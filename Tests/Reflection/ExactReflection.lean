@@ -565,11 +565,11 @@ open Exact.Ground.Algebra.Naturality
 
 theorem test_tau_naturality {R : Type} [CommRing R] {M N : Type} [Module R M] [Module R N]
     (f : LinearMap R M N) (x : M) :
-    inducedIteratedConjugate f (tau R M x) = tau R N (f.toFun x) :=
+    inducedIteratedConjugate f (tau (R := R) x) = tau (R := R) (f.toFun x) :=
   tau_naturality f x
 
 theorem test_maclane_footnote2_obstruction {R : Type} [CommRing R] {M : Type} [Module R M]
-    (B : BilinearForm R M) (h : IsInvariant B (homothety R M (1 + 1 : R))) (x y : M) :
+    (B : BilinearForm R M) (h : IsInvariant B (homothety (1 + 1 : R))) (x y : M) :
     (1 + 1 + 1 : R) * B.toFun x y = 0 :=
   homothety_two_invariant_scale_three B h x y
 

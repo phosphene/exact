@@ -17,14 +17,14 @@ universe u v w
 
 namespace Exact.Ground.Algebra.Naturality
 
-section Conjugate
-
-variable {R : Type u} [CommRing R]
-variable {M : Type v} {N : Type w} [Module R M] [Module R N]
-
 /-- The conjugate space T(M) of linear functions on M to the scalar ring R. -/
 abbrev Conjugate (R : Type u) [CommRing R] (M : Type v) [Module R M] : Type (max u v) :=
   LinearMap R M R
+
+section Induced
+
+variable {R : Type u} [CommRing R]
+variable {M : Type v} {N : Type w} [Module R M] [Module R N]
 
 /-- Induced linear mapping on conjugate spaces: T(f) : T(N) → T(M) via pre-composition. -/
 def inducedConjugate (f : LinearMap R M N) (t : Conjugate R N) : Conjugate R M where
@@ -38,6 +38,6 @@ theorem inducedConjugate_apply (f : LinearMap R M N) (t : Conjugate R N) (x : M)
     (inducedConjugate f t).toFun x = t.toFun (f.toFun x) :=
   rfl
 
-end Conjugate
+end Induced
 
 end Exact.Ground.Algebra.Naturality

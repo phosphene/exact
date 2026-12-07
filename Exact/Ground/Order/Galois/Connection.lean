@@ -18,19 +18,21 @@ Formalizes:
 
 namespace Exact.Ground.Order
 
+section Connection
+
 variable {P : Type u} {Q : Type v}
 
 /-- Covariant Galois Connection (Adjunction): `l` is left adjoint to `u`. -/
 def IsGalois [LE P] [LE Q] (l : P → Q) (u : Q → P) : Prop :=
   ∀ (p : P) (q : Q), l p ≤ q ↔ p ≤ u q
 
-/-- Classical Antitone Galois Connection (BM41 §11.7 & §15.2):
-    Enlarging on one side shrinks on the other: `p ≤ g q ↔ q ≤ f p`. -/
+/-- Classical Antitone Galois Connection (Ore 1944, Birkhoff 1940):
+    `p ≤ g q ↔ q ≤ f p`. -/
 def IsAntitoneGalois [LE P] [LE Q] (f : P → Q) (g : Q → P) : Prop :=
   ∀ (p : P) (q : Q), p ≤ g q ↔ q ≤ f p
 
-/-- Bridging Duality: An antitone Galois connection is a covariant Galois connection
-    into `OrderDual Q`. -/
+/-- Structural Bridge: An antitone Galois connection is a covariant Galois connection
+    into the order dual of the target space. -/
 theorem isAntitoneGalois_iff_isGalois_dual [LE P] [LE Q] (f : P → Q) (g : Q → P) :
     IsAntitoneGalois f g ↔ IsGalois (OrderDual.toDual ∘ f) (g ∘ OrderDual.ofDual) := by
   constructor
@@ -42,8 +44,10 @@ theorem isAntitoneGalois_iff_isGalois_dual [LE P] [LE Q] (f : P → Q) (g : Q �
     have h_pq := h p (OrderDual.toDual q)
     exact h_pq.symm
 
+variable [Preorder P] [Preorder Q]
+
 /-- Left adjoint in any Galois connection is unconditionally monotone. -/
-theorem isGalois_left_monotone [Preorder P] [Preorder Q] {l : P → Q} {u : Q → P}
+theorem isGalois_left_monotone {l : P → Q} {u : Q → P}
     (h : IsGalois l u) : IsMonotone l := by
   intro x y hxy
   have h_le : y ≤ u (l y) := (h y (l y)).1 (le_refl (l y))
@@ -51,7 +55,7 @@ theorem isGalois_left_monotone [Preorder P] [Preorder Q] {l : P → Q} {u : Q �
   exact (h x (l y)).2 h_trans
 
 /-- Right adjoint in any Galois connection is unconditionally monotone. -/
-theorem isGalois_right_monotone [Preorder P] [Preorder Q] {l : P → Q} {u : Q → P}
+theorem isGalois_right_monotone {l : P → Q} {u : Q → P}
     (h : IsGalois l u) : IsMonotone u := by
   intro x y hxy
   have h_le : l (u x) ≤ x := (h (u x) x).2 (le_refl (u x))
@@ -59,11 +63,13 @@ theorem isGalois_right_monotone [Preorder P] [Preorder Q] {l : P → Q} {u : Q �
   exact (h (u x) y).1 h_trans
 
 /-- In an antitone Galois connection, both maps are unconditionally antitone. -/
-theorem isAntitoneGalois_left_antitone [Preorder P] [Preorder Q] {f : P → Q} {g : Q → P}
+theorem isAntitoneGalois_left_antitone {f : P → Q} {g : Q → P}
     (h : IsAntitoneGalois f g) : IsAntitone f := by
   intro x y hxy
   have h_y : y ≤ g (f y) := (h y (f y)).2 (le_refl (f y))
   have h_x_le : x ≤ g (f y) := le_trans hxy h_y
   exact (h x (f y)).1 h_x_le
+
+end Connection
 
 end Exact.Ground.Order

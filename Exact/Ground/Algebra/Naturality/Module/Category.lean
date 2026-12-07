@@ -23,7 +23,7 @@ variable {M : Type v} {N : Type w} {P : Type z} {Q : Type y}
 variable [Module R M] [Module R N] [Module R P] [Module R Q]
 
 /-- Identity linear transformation. -/
-def idLinear (R : Type u) [CommRing R] (M : Type v) [Module R M] : LinearMap R M M where
+def idLinear (M : Type v) [Module R M] : LinearMap R M M where
   toFun := fun x => x
   map_add' := fun _ _ => rfl
   map_smul' := fun _ _ => rfl
@@ -40,11 +40,11 @@ theorem comp_assoc (h : LinearMap R P Q) (g : LinearMap R N P) (f : LinearMap R 
   rfl
 
 /-- Left unitality of composition with identity. -/
-theorem id_comp (f : LinearMap R M N) : compLinear (idLinear R N) f = f := by
+theorem id_comp (f : LinearMap R M N) : compLinear (idLinear (R := R) N) f = f := by
   apply LinearMap.ext; intro x; rfl
 
 /-- Right unitality of composition with identity. -/
-theorem comp_id (f : LinearMap R M N) : compLinear f (idLinear R M) = f := by
+theorem comp_id (f : LinearMap R M N) : compLinear f (idLinear (R := R) M) = f := by
   apply LinearMap.ext; intro x; rfl
 
 end Mappings

@@ -19,45 +19,57 @@ Formalizes:
 
 namespace Exact.Ground.Order
 
-variable {P : Type u} {Q : Type v}
+section Operators
+
+variable {P : Type u} [LE P]
 
 /-- Extensive operator: every element is contained in its closure. -/
-def IsExtensive [LE P] (c : P → P) : Prop :=
-  ∀ x : P, x ≤ c x
+def IsExtensive (c : P → P) : Prop :=
+  ∀ x, x ≤ c x
 
-/-- Idempotent operator: applying twice yields nothing new. -/
-def IsIdempotent (f : P → P) : Prop :=
-  ∀ x : P, f (f x) = f x
+/-- Idempotent operator: applying closure twice yields the same result. -/
+def IsIdempotent (c : P → P) : Prop :=
+  ∀ x, c (c x) = c x
 
-/-- Closure operator on a Poset: extensive, monotone, and idempotent. -/
-def IsClosureOp [Poset P] (c : P → P) : Prop :=
-  IsExtensive c ∧ IsMonotone c ∧ IsIdempotent c
+/-- Complete Ore-Birkhoff Closure Operator on a preorder/poset. -/
+structure IsClosureOp (c : P → P) : Prop where
+  extensive : IsExtensive c
+  monotone : IsMonotone c
+  idempotent : IsIdempotent c
 
-/-- The round trip of a Galois connection `c = u ∘ l` is extensive. -/
+end Operators
+
+section GaloisClosure
+
+variable {P : Type u} {Q : Type v}
+
+/-- Round trip `u ∘ l` is extensive in any Galois connection. -/
 theorem galois_closure_extensive [LE P] [Preorder Q] {l : P → Q} {u : Q → P}
     (h : IsGalois l u) : IsExtensive (u ∘ l) :=
   fun p => galois_unit h p
 
-/-- The round trip of a Galois connection `c = u ∘ l` is monotone. -/
+/-- Round trip `u ∘ l` is monotone in any Galois connection over Preorders. -/
 theorem galois_closure_monotone [Preorder P] [Preorder Q] {l : P → Q} {u : Q → P}
     (h : IsGalois l u) : IsMonotone (u ∘ l) :=
   isMonotone_comp (isGalois_left_monotone h) (isGalois_right_monotone h)
-
-/-- The round trip of a Galois connection `c = u ∘ l` is idempotent on any Poset. -/
-theorem galois_closure_idempotent [Poset P] [Preorder Q] {l : P → Q} {u : Q → P}
-    (h : IsGalois l u) : IsIdempotent (u ∘ l) := by
-  intro p
-  show u (l (u (l p))) = u (l p)
-  exact galois_u_l_u_eq h (l p)
-
-/-- Master Theorem: The round trip `u ∘ l` of any Galois connection is a Closure Operator. -/
-theorem galois_isClosureOp [Poset P] [Preorder Q] {l : P → Q} {u : Q → P}
-    (h : IsGalois l u) : IsClosureOp (u ∘ l) :=
-  ⟨galois_closure_extensive h, galois_closure_monotone h, galois_closure_idempotent h⟩
 
 /-- In an antitone connection, the round trip `g ∘ f` is extensive. -/
 theorem antitone_galois_closure_extensive [LE P] [Preorder Q] {f : P → Q} {g : Q → P}
     (h : IsAntitoneGalois f g) : IsExtensive (g ∘ f) :=
   fun p => antitone_galois_unit h p
+
+variable [Poset P] [Preorder Q] {l : P → Q} {u : Q → P}
+
+/-- The Antisymmetry Squeeze: Round trip `u ∘ l` is idempotent in any Poset. -/
+theorem galois_closure_idempotent (h : IsGalois l u) : IsIdempotent (u ∘ l) := by
+  intro p
+  show u (l (u (l p))) = u (l p)
+  exact galois_u_l_u_eq h (l p)
+
+/-- Master Theorem: The round trip `u ∘ l` of any Galois connection is a Closure Operator. -/
+theorem galois_isClosureOp (h : IsGalois l u) : IsClosureOp (u ∘ l) :=
+  ⟨galois_closure_extensive h, galois_closure_monotone h, galois_closure_idempotent h⟩
+
+end GaloisClosure
 
 end Exact.Ground.Order

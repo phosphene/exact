@@ -23,17 +23,21 @@ infimum cuts in value groups.
 
 namespace Exact.Ground.Order
 
+section Valuation
+
+variable {R : Type u} {Γ : Type v}
+
 /-- Valuation ideal at cut threshold `γ`: `valIdeal v γ := {f : R | γ ≤ v f}`. -/
-def valIdeal {R : Type u} {Γ : Type v} [LE Γ] (v : R → Γ) (γ : Γ) : R → Prop :=
+def valIdeal [LE Γ] (v : R → Γ) (γ : Γ) : R → Prop :=
   fun f => γ ≤ v f
 
 /-- A map `v : R → Γ` satisfies the ultrametric triangle inequality if:
     `min (v a) (v b) ≤ v (a + b)`. -/
-def IsUltrametric {R : Type u} {Γ : Type v} [Add R] [LE Γ] (v : R → Γ) : Prop :=
+def IsUltrametric [Add R] [LE Γ] (v : R → Γ) : Prop :=
   ∀ a b : R, (v a ≤ v b ∧ v a ≤ v (a + b)) ∨ (v b ≤ v a ∧ v b ≤ v (a + b))
 
 /-- Higher thresholds produce smaller (nested) valuation ideals. -/
-theorem valIdeal_antitone_threshold {R : Type u} {Γ : Type v} [LinearOrder Γ]
+theorem valIdeal_antitone_threshold [LinearOrder Γ]
     (v : R → Γ) {γ1 γ2 : Γ} (h : γ1 ≤ γ2) :
     Subset (valIdeal v γ2) (valIdeal v γ1) := by
   intro f hf
@@ -41,7 +45,7 @@ theorem valIdeal_antitone_threshold {R : Type u} {Γ : Type v} [LinearOrder Γ]
   exact le_trans h hf
 
 /-- Additive closure of valuation ideals under ultrametric valuation. -/
-theorem valIdeal_add_closed {R : Type u} {Γ : Type v} [Add R] [LinearOrder Γ]
+theorem valIdeal_add_closed [Add R] [LinearOrder Γ]
     {v : R → Γ} (h_ultra : IsUltrametric v) (γ : Γ)
     {a b : R} (ha : valIdeal v γ a) (hb : valIdeal v γ b) :
     valIdeal v γ (a + b) := by
@@ -52,8 +56,10 @@ theorem valIdeal_add_closed {R : Type u} {Γ : Type v} [Add R] [LinearOrder Γ]
 
 /-- Valuation ideal cut correspondence:
     Threshold containment mirrors value comparison. -/
-theorem valIdeal_cut_iff {R : Type u} {Γ : Type v} [LE Γ] (v : R → Γ) (γ : Γ) (f : R) :
+theorem valIdeal_cut_iff [LE Γ] (v : R → Γ) (γ : Γ) (f : R) :
     valIdeal v γ f ↔ γ ≤ v f :=
   Iff.rfl
+
+end Valuation
 
 end Exact.Ground.Order
