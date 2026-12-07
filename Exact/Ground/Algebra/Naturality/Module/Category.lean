@@ -35,17 +35,17 @@ def compLinear (g : LinearMap R N P) (f : LinearMap R M N) : LinearMap R M P whe
   map_smul' := fun r x => by rw [f.map_smul, g.map_smul]
 
 /-- Associativity of linear transformation composition. -/
-theorem comp_assoc (h : LinearMap R P Q) (g : LinearMap R N P) (f : LinearMap R M N) :
+@[simp] theorem comp_assoc (h : LinearMap R P Q) (g : LinearMap R N P) (f : LinearMap R M N) :
     compLinear (compLinear h g) f = compLinear h (compLinear g f) :=
   rfl
 
 /-- Left unitality of composition with identity. -/
-theorem id_comp (f : LinearMap R M N) : compLinear (idLinear (R := R) N) f = f := by
-  apply LinearMap.ext; intro x; rfl
+@[simp] theorem id_comp (f : LinearMap R M N) : compLinear (idLinear (R := R) N) f = f :=
+  LinearMap.ext fun _ => rfl
 
 /-- Right unitality of composition with identity. -/
-theorem comp_id (f : LinearMap R M N) : compLinear f (idLinear (R := R) M) = f := by
-  apply LinearMap.ext; intro x; rfl
+@[simp] theorem comp_id (f : LinearMap R M N) : compLinear f (idLinear (R := R) M) = f :=
+  LinearMap.ext fun _ => rfl
 
 end Mappings
 

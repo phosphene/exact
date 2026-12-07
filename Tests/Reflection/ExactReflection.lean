@@ -573,4 +573,13 @@ theorem test_maclane_footnote2_obstruction {R : Type} [CommRing R] {M : Type} [M
     (1 + 1 + 1 : R) * B.toFun x y = 0 :=
   homothety_two_invariant_scale_three B h x y
 
+-- Bundled Module Category Reflection: ModuleCat R
+theorem test_module_cat_id_comp {R : Type} [CommRing R] (M N : ModuleCat R) (f : M ⟶ N) :
+    𝟙 M ≫ f = f :=
+  IsLeftUnital.id_comp f
+
+theorem test_module_cat_comp_id {R : Type} [CommRing R] (M N : ModuleCat R) (f : M ⟶ N) :
+    f ≫ 𝟙 N = f :=
+  IsRightUnital.comp_id f
+
 end Tests.Reflection
