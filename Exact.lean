@@ -2,6 +2,7 @@ import Exact.Ground.Order.Base
 import Exact.Ground.Order.Relation
 import Exact.Ground.Order.WellOrdered
 import Exact.Ground.Order.Ordering
+import Exact.Ground.Order.Lattice
 import Exact.Category.Core
 import Exact.Category.Morphism
 import Exact.Syntax.Free
@@ -48,6 +49,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
     `Core`, `Minimal`, `Linearity`, `Gap` (Theorem 3), `Predecessor`, `Induction` (Theorem 4), and `Bounded`.
   - `Exact.Ground.Order.Ordering`: Assembled order structures ([BM41] Ch. XI.1), decomposed into
     `Core`, `Strict`, `Bridge`, `Equivalence`, `Quotient` (poset reflection), and `Models`.
+  - `Exact.Ground.Order.Lattice`: Order duality and universal extrema ([BM41] Ch. XI.6-7), decomposed into
+    `Dual`, `Universal`, `OrderLattice`, `Consistency`, `Hierarchy`, and `Realizations` (`Linear`, `Div`, `Set`, `Obstructions`).
 
 - **Tier III: Atomic Erlangen Stratification (`Exact.Category`)**
   Atomic, unbundled categorical primitives satisfying Hilbertian axiomatic independence:
