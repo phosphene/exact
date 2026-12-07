@@ -5,6 +5,7 @@ import Exact.Ground.Order.Ordering
 import Exact.Ground.Order.Lattice
 import Exact.Ground.Order.Galois
 import Exact.Ground.Order.Return
+import Exact.Ground.Algebra.Naturality
 import Exact.Category.Core
 import Exact.Category.Morphism
 import Exact.Syntax.Free
@@ -57,6 +58,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
     `Map`, `Connection`, `UnitCounit`, `Closure`, `Preservation`, and `Realizations` (`Image`, `Bounds`).
   - `Exact.Ground.Order.Return`: Meserve return loops and valuation ideals ([Me55], Mac Lane 1936), decomposed into
     `Ring`, `Poset`, `FixedPoints`, and `Valuation`.
+  - `Exact.Ground.Algebra.Naturality`: The grounded algebra of naturality ([BM41] Ch. VII, [EM45] Intro & §4),
+    decomposed into `Module`, `Conjugate`, and `Invariance` (including Mac Lane 1945 Footnote 2).
 
 - **Tier III: Atomic Erlangen Stratification (`Exact.Category`)**
   Atomic, unbundled categorical primitives satisfying Hilbertian axiomatic independence:
