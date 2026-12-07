@@ -560,4 +560,17 @@ theorem test_valIdeal_antitone_threshold {R Γ : Type} [CommRing R] [LinearOrder
     Subset (valIdeal v γ2) (valIdeal v γ1) :=
   valIdeal_antitone_threshold v h
 
+-- Grounded Naturality Reflection: Double Dual Commutation & Footnote 2 Bilinear Obstruction
+open Exact.Ground.Algebra.Naturality
+
+theorem test_tau_naturality {R : Type} [CommRing R] {M N : Type} [Module R M] [Module R N]
+    (f : LinearMap R M N) (x : M) :
+    inducedIteratedConjugate f (tau R M x) = tau R N (f.toFun x) :=
+  tau_naturality f x
+
+theorem test_maclane_footnote2_obstruction {R : Type} [CommRing R] {M : Type} [Module R M]
+    (B : BilinearForm R M) (h : IsInvariant B (homothety R M (1 + 1 : R))) (x y : M) :
+    (1 + 1 + 1 : R) * B.toFun x y = 0 :=
+  homothety_two_invariant_scale_three B h x y
+
 end Tests.Reflection
