@@ -25,7 +25,7 @@ variable {M : Type v} [Module R M]
 /-- Mac Lane (1945), Footnote 2:
     A bilinear form invariant under homothety(2) satisfies 3 * B(x, y) = 0. -/
 theorem homothety_two_invariant_scale_three
-    (B : BilinearForm R M) (h : IsInvariant B (homothety R M (1 + 1 : R))) (x y : M) :
+    (B : BilinearForm R M) (h : IsInvariant B (homothety (1 + 1 : R))) (x y : M) :
     (1 + 1 + 1 : R) * B.toFun x y = 0 := by
   have h_scale : B.toFun x y = ((1 + 1 : R) * (1 + 1 : R)) * B.toFun x y := by
     have h1 : B.toFun (Module.smul (1 + 1 : R) x) (Module.smul (1 + 1 : R) y) = B.toFun x y := h x y

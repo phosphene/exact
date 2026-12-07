@@ -35,20 +35,26 @@ class LinearOrder (α : Type u) extends Poset α where
 
 /-! ### Core Projection Theorems -/
 
+section Projections
+
+variable {α : Type u}
+
 /-- Reflexivity of `≤` in any Preorder. -/
-theorem le_refl {α : Type u} [Preorder α] (x : α) : x ≤ x :=
+theorem le_refl [Preorder α] (x : α) : x ≤ x :=
   Preorder.refl x
 
 /-- Transitivity of `≤` in any Preorder. -/
-theorem le_trans {α : Type u} [Preorder α] {x y z : α} (hxy : x ≤ y) (hyz : y ≤ z) : x ≤ z :=
+theorem le_trans [Preorder α] {x y z : α} (hxy : x ≤ y) (hyz : y ≤ z) : x ≤ z :=
   Preorder.trans hxy hyz
 
 /-- Antisymmetry of `≤` in any Poset: mutual bounds force identity. -/
-theorem le_antisymm {α : Type u} [Poset α] {x y : α} (hxy : x ≤ y) (hyx : y ≤ x) : x = y :=
+theorem le_antisymm [Poset α] {x y : α} (hxy : x ≤ y) (hyx : y ≤ x) : x = y :=
   Poset.antisymm hxy hyx
 
 /-- Totality of `≤` in any LinearOrder: every pair is comparable. -/
-theorem le_total {α : Type u} [LinearOrder α] (x y : α) : x ≤ y ∨ y ≤ x :=
+theorem le_total [LinearOrder α] (x y : α) : x ≤ y ∨ y ≤ x :=
   LinearOrder.total x y
+
+end Projections
 
 end Exact.Ground.Order

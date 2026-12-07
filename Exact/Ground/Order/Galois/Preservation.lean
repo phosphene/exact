@@ -19,10 +19,12 @@ Establishes the fundamental limit/colimit preservation theorems of order theory:
 
 namespace Exact.Ground.Order
 
-variable {P : Type u} {Q : Type v}
+section Preservation
+
+variable {P : Type u} {Q : Type v} [LE P] [LE Q]
 
 /-- Left adjoints preserve joins (categorical prototype: Left adjoints preserve colimits). -/
-theorem isGalois_preserves_join [LE P] [LE Q] {l : P → Q} {u : Q → P}
+theorem isGalois_preserves_join {l : P → Q} {u : Q → P}
     (h : IsGalois l u) {p1 p2 j : P} (hj : IsJoin p1 p2 j) :
     IsJoin (l p1) (l p2) (l j) := by
   intro z
@@ -31,7 +33,7 @@ theorem isGalois_preserves_join [LE P] [LE Q] {l : P → Q} {u : Q → P}
   rw [h p1 z, h p2 z]
 
 /-- Right adjoints preserve meets (categorical prototype: Right adjoints preserve limits). -/
-theorem isGalois_preserves_meet [LE P] [LE Q] {l : P → Q} {u : Q → P}
+theorem isGalois_preserves_meet {l : P → Q} {u : Q → P}
     (h : IsGalois l u) {q1 q2 m : Q} (hm : IsMeet q1 q2 m) :
     IsMeet (u q1) (u q2) (u m) := by
   intro z
@@ -41,7 +43,7 @@ theorem isGalois_preserves_meet [LE P] [LE Q] {l : P → Q} {u : Q → P}
 
 /-- Computational Payoff Theorem (BM41 §15.2):
     Antitone Galois connections convert joins into meets. -/
-theorem isAntitoneGalois_join_to_meet [LE P] [LE Q] {f : P → Q} {g : Q → P}
+theorem isAntitoneGalois_join_to_meet {f : P → Q} {g : Q → P}
     (h : IsAntitoneGalois f g) {p1 p2 j : P} (hj : IsJoin p1 p2 j) :
     IsMeet (f p1) (f p2) (f j) := by
   intro z
@@ -50,12 +52,14 @@ theorem isAntitoneGalois_join_to_meet [LE P] [LE Q] {f : P → Q} {g : Q → P}
   rw [h p1 z, h p2 z]
 
 /-- Dual Computational Payoff: Antitone Galois connections convert joins in Q into meets in P. -/
-theorem isAntitoneGalois_join_to_meet_dual [LE P] [LE Q] {f : P → Q} {g : Q → P}
+theorem isAntitoneGalois_join_to_meet_dual {f : P → Q} {g : Q → P}
     (h : IsAntitoneGalois f g) {q1 q2 j : Q} (hj : IsJoin q1 q2 j) :
     IsMeet (g q1) (g q2) (g j) := by
   intro z
   rw [h z j]
   rw [hj (f z)]
   rw [← h z q1, ← h z q2]
+
+end Preservation
 
 end Exact.Ground.Order

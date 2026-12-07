@@ -21,7 +21,7 @@ variable {R : Type u} [CommRing R]
 variable {M : Type v} [Module R M]
 
 /-- Scalar homothety transformation: x ↦ r • x. -/
-def homothety (R : Type u) [CommRing R] (M : Type v) [Module R M] (r : R) : LinearMap R M M where
+def homothety (r : R) : LinearMap R M M where
   toFun := fun x => Module.smul r x
   map_add' := fun x y => Module.smul_add r x y
   map_smul' := fun s x => by
