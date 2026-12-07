@@ -1,5 +1,6 @@
 import Exact.Ground.Order.Base
 import Exact.Ground.Order.Relation
+import Exact.Ground.Order.WellOrdered
 import Exact.Category.Core
 import Exact.Category.Morphism
 import Exact.Syntax.Free
@@ -42,6 +43,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
     Mac Lane commutative rings, positive cones, and boundary obstructions).
   - `Exact.Ground.Order.Relation`: Detached binary relations under Two-Stratum Modularity (Stratum A
     pure relational laws, converse duality, strict-to-weak conversion, trichotomy).
+  - `Exact.Ground.Order.WellOrdered`: The Well-Ordering Principle ([BM41] § 1.4), decomposed into
+    `Core`, `Minimal`, `Linearity`, `Gap` (Theorem 3), `Predecessor`, `Induction` (Theorem 4), and `Bounded`.
 
 - **Tier III: Atomic Erlangen Stratification (`Exact.Category`)**
   Atomic, unbundled categorical primitives satisfying Hilbertian axiomatic independence:
