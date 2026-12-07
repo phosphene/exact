@@ -494,4 +494,21 @@ theorem test_swappedLt_stratumA :
     IsTrans swappedLt ∧ IsIrrefl swappedLt ∧ IsAsymm swappedLt ∧ IsTrichotomous swappedLt :=
   ⟨swappedLt_trans, swappedLt_irrefl, swappedLt_asymm, swappedLt_trichotomous⟩
 
+-- Domain A Well-Ordering Reflection: Decomposed § 1.4 Theorems
+theorem test_wellOrdered_total_typechecks {α : Type} {le : Rel α} {S : α → Prop}
+    (hS : IsWellOrderedSub le S) (x y : α) (hx : S x) (hy : S y) :
+    le x y ∨ le y x :=
+  isWellOrderedSub_total hS x y hx hy
+
+theorem test_gap_theorem_typechecks {R : Type} [CommRing R] (P : PositiveCone R)
+    (h_wo : IsWellOrderedSub (Rel.toWeak P.toRel) P.mem) :
+    ¬ ∃ c : R, UnitInterval P c :=
+  no_element_between_zero_and_one P h_wo
+
+theorem test_induction_theorem_typechecks {R : Type} [CommRing R] (P : PositiveCone R)
+    (h_wo : IsWellOrderedSub (Rel.toWeak P.toRel) P.mem) (S : R → Prop)
+    (hS_sub : ∀ x, S x → P.mem x) (h1 : S 1) (h_step : ∀ n, S n → S (n + 1)) :
+    ∀ x, P.mem x → S x :=
+  induction_of_well_ordered P S h1 h_step h_wo hS_sub
+
 end Tests.Reflection
