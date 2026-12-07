@@ -545,4 +545,19 @@ theorem test_bounds_is_antitone_galois {P : Type} [Preorder P] :
     IsAntitoneGalois (P := P → Prop) (Q := P → Prop) upperBounds lowerBounds :=
   bounds_antitone_galois
 
+-- Domain A Return Reflection: Ring Return, Poset Factorization, and Valuation Ideals
+theorem test_ordered_ring_to_positive_cone_recovers {R : Type} [OrderedRing R] (a b : R) :
+    (orderedRingToPositiveCone R).lt a b ↔ a < b :=
+  orderedRingToPositiveCone_lt_iff R a b
+
+theorem test_preorder_lift_monotone {α β : Type} [Preorder α] [Poset β]
+    (f : α → β) (hf : IsMonotone f) :
+    IsMonotone (liftMonotone f hf) :=
+  liftMonotone_isMonotone f hf
+
+theorem test_valIdeal_antitone_threshold {R Γ : Type} [CommRing R] [LinearOrder Γ]
+    (v : R → Γ) {γ1 γ2 : Γ} (h : γ1 ≤ γ2) :
+    Subset (valIdeal v γ2) (valIdeal v γ1) :=
+  valIdeal_antitone_threshold v h
+
 end Tests.Reflection
