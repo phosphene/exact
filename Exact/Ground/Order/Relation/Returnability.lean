@@ -25,12 +25,6 @@ section Returnability
 
 variable {R : Type u} [CommRing R] (Rrel : Rel R)
 
-/-- In any commutative ring, `-(0 : R) = 0`. -/
-theorem ring_neg_zero : -(0 : R) = 0 := by
-  have ha := CommRing.add_left_neg (0 : R)
-  rw [CommRing.add_zero] at ha
-  exact ha
-
 /-- Birkhoff & Mac Lane [BM41] § 1.3 Ex. 8:
     A relation satisfying Stratum A (Transitivity, Trichotomy) and Stratum B
     (Additive Compatibility, Positive Multiplicative Compatibility) on a CommRing
@@ -48,32 +42,26 @@ def relToPositiveCone (htrans : IsTrans Rrel) (htrich : IsTrichotomous Rrel)
     exact h1
   trichotomy x := by
     rcases htrich 0 x with (h1 | h2 | h3)
-    · left
-      refine ⟨h1.1, ?_, ?_⟩
-      · intro heq; subst heq; exact (h1.2.1 rfl).elim
-      · intro h_neg
-        have h_add : Rrel (0 + x) (-x + x) := hadd 0 (-x) x h_neg
-        rw [CommRing.zero_add, CommRing.add_left_neg] at h_add
-        have h_loop := htrans h1.1 h_add
-        rcases htrich 0 0 with (t1 | t2 | t3)
-        · exact (t1.2.1 rfl).elim
-        · exact t2.1 h_loop
-        · exact (t3.2.1 rfl).elim
-    · right; left
-      refine ⟨h2.1, h2.2.1.symm, ?_⟩
-      · intro h_neg
-        have heq := h2.2.1.symm
-        subst heq
-        rw [ring_neg_zero] at h_neg
-        exact h2.1 h_neg
+    · left; refine ⟨h1.1, fun heq => by subst heq; exact (h1.2.1 rfl).elim, ?_⟩
+      intro h_neg
+      have h_add : Rrel (0 + x) (-x + x) := hadd 0 (-x) x h_neg
+      rw [CommRing.zero_add, CommRing.add_left_neg] at h_add
+      have h_loop := htrans h1.1 h_add
+      rcases htrich 0 0 with (t1 | t2 | t3)
+      · exact (t1.2.1 rfl).elim
+      · exact t2.1 h_loop
+      · exact (t3.2.1 rfl).elim
+    · right; left; refine ⟨h2.1, h2.2.1.symm, ?_⟩
+      intro h_neg
+      have heq := h2.2.1.symm; subst heq
+      rw [CommRing.neg_zero] at h_neg
+      exact h2.1 h_neg
     · right; right
       have h_neg_x : Rrel 0 (-x) := by
-        have hx0 := h3.2.2
-        have h_shift := hadd x 0 (-x) hx0
+        have h_shift := hadd x 0 (-x) h3.2.2
         rw [CommRing.add_right_neg, CommRing.zero_add] at h_shift
         exact h_shift
-      refine ⟨h3.1, ?_, h_neg_x⟩
-      · intro heq; subst heq; exact (h3.2.1 rfl).elim
+      refine ⟨h3.1, fun heq => by subst heq; exact (h3.2.1 rfl).elim, h_neg_x⟩
 
 /-- Mac Lane § 1.3 Ex. 8 Identification Theorem:
     The induced difference relation from `relToPositiveCone` coincides identically with `Rrel`. -/
@@ -84,16 +72,12 @@ theorem relToPositiveCone_recovers (htrans : IsTrans Rrel) (htrich : IsTrichotom
   constructor
   · intro h
     have h1 := hadd 0 (b - a) a h
-    rw [CommRing.zero_add] at h1
-    have h_diff : (b - a) + a = b := by
-      rw [CommRing.sub_eq_add_neg, CommRing.add_assoc, CommRing.add_left_neg, CommRing.add_zero]
-    rw [h_diff] at h1
+    rw [CommRing.zero_add, CommRing.sub_eq_add_neg, CommRing.add_assoc,
+        CommRing.add_left_neg, CommRing.add_zero] at h1
     exact h1
   · intro hab
     have h1 := hadd a b (-a) hab
-    rw [CommRing.add_right_neg] at h1
-    have h_sub : b + -a = b - a := (CommRing.sub_eq_add_neg b a).symm
-    rw [h_sub] at h1
+    rw [CommRing.add_right_neg, ← CommRing.sub_eq_add_neg] at h1
     exact h1
 
 end Returnability

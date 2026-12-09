@@ -11,12 +11,11 @@ universe u
   Chapter I, Section 4, Theorem 4, pp. 11–12.
 
 ## Decomposed Pattern
-Theorem 4 deduces Mathematical Induction from Well-Ordering.
-The indirect proof examines the least element `m` of the complement `S'`, and branches
-on the trichotomy of `m - 1`. Each branch is an autonomous lemma:
-1. `branch_pos`: if `m - 1 > 0`, predecessor descent forces `m ∈ S`, contradiction.
-2. `branch_zero`: if `m - 1 = 0`, then `m = 1`, contradicting `1 ∈ S`.
-3. `branch_neg`: if `m - 1 < 0`, then `0 < m < 1`, contradicting Theorem 3 (`Gap`).
+Deduces Mathematical Induction from Well-Ordering via least complement element `m`:
+1. `induction_branch_pos`: if `m - 1 > 0`, predecessor descent forces `m ∈ S`, contradiction.
+2. `induction_branch_zero`: if `m - 1 = 0`, then `m = 1`, contradicting `1 ∈ S`.
+3. `induction_branch_neg`: if `m - 1 < 0`, then `0 < m < 1`, contradicting Theorem 3 (`Gap`).
+4. `induction_of_well_ordered`: Complete induction theorem.
 -/
 
 namespace Exact.Ground.Order
@@ -27,8 +26,7 @@ variable {R : Type u} [CommRing R] (P : PositiveCone R)
 def PosComplement (S : R → Prop) (x : R) : Prop :=
   P.mem x ∧ ¬ S x
 
-/-- Branch 1: If `m - 1` is positive, it must belong to `S`, so its successor `m`
-    must belong to `S`, contradicting `m ∉ S`. -/
+/-- Branch 1: If `m - 1 > 0`, predecessor descent forces `m ∈ S`, contradicting `m ∉ S`. -/
 theorem induction_branch_pos (S : R → Prop) (h_step : ∀ n, S n → S (n + 1)) {m : R}
     (hm_least : IsLeast (Rel.toWeak P.toRel) (PosComplement P S) m)
     (h_pos : P.mem (m - 1)) : False := by
@@ -54,10 +52,9 @@ theorem induction_branch_pos (S : R → Prop) (h_step : ∀ n, S n → S (n + 1)
 theorem induction_branch_zero (S : R → Prop) (h1 : S 1) {m : R}
     (hm_least : IsLeast (Rel.toWeak P.toRel) (PosComplement P S) m)
     (h_zero : m - 1 = 0) : False := by
-  have hm_not_S : ¬ S m := hm_least.1.2
   have hm_eq_1 : m = 1 := eq_one_of_sub_one_eq_zero h_zero
   subst hm_eq_1
-  exact hm_not_S h1
+  exact hm_least.1.2 h1
 
 /-- Branch 3: If `m - 1 < 0`, then `0 < m < 1`, contradicting Theorem 3 (`Gap`). -/
 theorem induction_branch_neg {m : R}
@@ -65,20 +62,12 @@ theorem induction_branch_neg {m : R}
     (hm_pos : P.mem m)
     (h_neg : P.mem (-(m - 1))) : False := by
   have h0_lt_m : P.lt 0 m := gt_zero_of_pos P hm_pos
-  have hm_lt_1 : P.lt m 1 := by
-    dsimp [PositiveCone.lt]
-    rw [← neg_sub_one]
-    exact h_neg
+  have hm_lt_1 : P.lt m 1 := by dsimp [PositiveCone.lt]; rw [← neg_sub_one]; exact h_neg
   exact (no_element_between_zero_and_one P h_wo) ⟨m, h0_lt_m, hm_lt_1⟩
 
-/-- Mac Lane § 1.4 Theorem 4:
-    A set S of positive integers which includes 1, and which includes n + 1
-    whenever it includes n, includes every positive integer.
-    (Mathematical Induction deduced from the Well-Ordering Principle). -/
+/-- Mac Lane § 1.4 Theorem 4: Mathematical Induction from Well-Ordering. -/
 theorem induction_of_well_ordered
-    (S : R → Prop)
-    (h1 : S 1)
-    (h_step : ∀ n, S n → S (n + 1))
+    (S : R → Prop) (h1 : S 1) (h_step : ∀ n, S n → S (n + 1))
     (h_wo : IsWellOrderedSub (Rel.toWeak P.toRel) P.mem)
     (_hS_sub : ∀ x, S x → P.mem x) :
     ∀ x, P.mem x → S x := by

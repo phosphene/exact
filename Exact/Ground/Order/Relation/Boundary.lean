@@ -24,21 +24,9 @@ def rankNat : Nat → Nat
 
 /-- Injectivity of the rankNat permutation. -/
 theorem rankNat_injective : ∀ a b : Nat, rankNat a = rankNat b → a = b
-  | 0, 0, _ => rfl
-  | 0, 1, h => by contradiction
-  | 0, 2, h => by contradiction
-  | 0, _ + 3, h => by dsimp [rankNat] at h; omega
-  | 1, 0, h => by contradiction
-  | 1, 1, _ => rfl
-  | 1, 2, h => by contradiction
-  | 1, _ + 3, h => by dsimp [rankNat] at h; omega
-  | 2, 0, h => by contradiction
-  | 2, 1, h => by contradiction
-  | 2, 2, _ => rfl
-  | 2, _ + 3, h => by dsimp [rankNat] at h; omega
-  | _ + 3, 0, h => by dsimp [rankNat] at h; omega
-  | _ + 3, 1, h => by dsimp [rankNat] at h; omega
-  | _ + 3, 2, h => by dsimp [rankNat] at h; omega
+  | 0, 0, _ | 1, 1, _ | 2, 2, _ => rfl
+  | 0, 1, h | 0, 2, h | 1, 0, h | 1, 2, h | 2, 0, h | 2, 1, h => by contradiction
+  | 0, _ + 3, h | 1, _ + 3, h | 2, _ + 3, h | _ + 3, 0, h | _ + 3, 1, h | _ + 3, 2, h
   | _ + 3, _ + 3, h => by dsimp [rankNat] at h; omega
 
 /-- Strict relation induced by the swapped ranking. -/
@@ -62,19 +50,10 @@ theorem swappedLt_trichotomous : IsTrichotomous swappedLt := by
   intro a b
   dsimp [swappedLt]
   rcases Nat.lt_trichotomy (rankNat a) (rankNat b) with (hab | heq | hba)
-  · left
-    refine ⟨hab, ?_, ?_⟩
-    · intro h; subst h; omega
-    · intro h; omega
+  · left; refine ⟨hab, fun h => by subst h; omega, fun _ => by omega⟩
   · right; left
-    have heq_ab := rankNat_injective a b heq
-    refine ⟨?_, heq_ab, ?_⟩
-    · intro h; omega
-    · intro h; omega
-  · right; right
-    refine ⟨?_, ?_, hba⟩
-    · intro h; omega
-    · intro h; subst h; omega
+    exact ⟨fun _ => by omega, rankNat_injective a b heq, fun _ => by omega⟩
+  · right; right; refine ⟨fun _ => by omega, fun h => by subst h; omega, hba⟩
 
 /-- Hilbertian Boundary Contract: A relation can satisfy ALL Stratum A properties
     (transitivity, irreflexivity, asymmetry, trichotomy) yet provably FAIL additive
@@ -82,8 +61,7 @@ theorem swappedLt_trichotomous : IsTrichotomous swappedLt := by
 theorem swappedLt_not_add_compatible :
     ¬ (∀ a b c : Nat, swappedLt a b → swappedLt (a + c) (b + c)) := by
   intro hadd
-  have h21 : swappedLt 2 1 := by
-    dsimp [swappedLt, rankNat]; decide
+  have h21 : swappedLt 2 1 := by dsimp [swappedLt, rankNat]; decide
   have h32 := hadd 2 1 1 h21
   dsimp [swappedLt, rankNat] at h32
   revert h32; decide
