@@ -8,9 +8,15 @@ import Exact.Ground.Order.Return
 import Exact.Ground.Algebra.Naturality
 import Exact.Category.Core
 import Exact.Category.Morphism
+import Exact.Category.Product
+import Exact.Category.TypeCat
+import Exact.Category
 import Exact.Syntax.Free
 import Exact.Functor.Core
 import Exact.Functor.Universal
+import Exact.Functor.Representable
+import Exact.Functor.Exact
+import Exact.Functor
 import Exact.Homological.Zero
 import Exact.Homological.Preadditive
 import Exact.Homological.Kernel
