@@ -23,34 +23,35 @@ namespace Exact.Functor.Representable
 open Exact
 open Exact.Category.Product
 
-/-- Auxiliary object map: (X, Y) ↦ X.unop ⟶ Y. -/
-def homBifunctorObj {C : Type (u + 1)} [Category.{u} C] (P : Op C × C) : Type u :=
-  P.1.unop ⟶ P.2
+/-- Three-fold morphism composition helper avoiding cross-universe coercion ambiguities. -/
+def comp3 {C : Type (u + 1)} [Category.{u} C] {X Y Z W : C}
+    (f1 : X ⟶ Y) (h : Y ⟶ Z) (f2 : Z ⟶ W) : X ⟶ W :=
+  (f1 ≫ h) ≫ f2
 
-/-- Auxiliary morphism map: (f : P ⟶ Q) ↦ (h : P.1.unop ⟶ P.2) ↦ f.fst ≫ h ≫ f.snd. -/
-def homBifunctorMap {C : Type (u + 1)} [Category.{u} C] {P Q : Op C × C} (f : P ⟶ Q) :
-    homBifunctorObj P ⟶ homBifunctorObj Q :=
-  fun (h : homBifunctorObj P) => (f.fst : Q.1.unop ⟶ P.1.unop) ≫ h ≫ f.snd
+theorem comp3_id {C : Type (u + 1)} [Category.{u} C] {Y Z : C} (h : Y ⟶ Z) :
+    comp3 (𝟙 Y) h (𝟙 Z) = h := by
+  dsimp [comp3]
+  rw [IsLeftUnital.id_comp, IsRightUnital.comp_id]
+
+theorem comp3_comp {C : Type (u + 1)} [Category.{u} C] {X Y Z W X' W' : C}
+    (f1 : Y ⟶ Z) (h : Z ⟶ W) (f2 : W ⟶ X')
+    (g1 : X ⟶ Y) (g2 : X' ⟶ W') :
+    comp3 (g1 ≫ f1) h (f2 ≫ g2) = comp3 g1 (comp3 f1 h f2) g2 := by
+  dsimp [comp3]
+  simp only [IsAssociative.assoc]
 
 /-- The Hom bifunctor Hom(-, -) : (Op C × C) ⥤ Type u. -/
 def homBifunctor {C : Type (u + 1)} [Category.{u} C] : Functor (Op C × C) (Type u) where
-  obj := homBifunctorObj
-  map := homBifunctorMap
+  obj P := P.1.unop ⟶ P.2
+  map {P Q} f := fun (h : P.1.unop ⟶ P.2) =>
+    comp3 (show Q.1.unop ⟶ P.1.unop from f.fst) h f.snd
   map_id P := by
-    funext h
-    dsimp [homBifunctorMap, homBifunctorObj]
-    calc
-      (𝟙 P.1.unop : P.1.unop ⟶ P.1.unop) ≫ h ≫ (𝟙 P.2 : P.2 ⟶ P.2)
-        = h ≫ 𝟙 P.2 := by rw [IsLeftUnital.id_comp]
-      _ = h := by rw [IsRightUnital.comp_id]
+    funext (h : P.1.unop ⟶ P.2)
+    exact comp3_id h
   map_comp {P Q R} f g := by
-    funext h
-    dsimp [homBifunctorMap, homBifunctorObj, HasComp.comp]
-    let f1 : Q.1.unop ⟶ P.1.unop := f.fst
-    let g1 : R.1.unop ⟶ Q.1.unop := g.fst
-    let f2 : P.2 ⟶ Q.2 := f.snd
-    let g2 : Q.2 ⟶ R.2 := g.snd
-    change (g1 ≫ f1) ≫ (h ≫ (f2 ≫ g2)) = (g1 ≫ ((f1 ≫ (h ≫ f2)) ≫ g2))
-    simp only [IsAssociative.assoc]
+    funext (h : P.1.unop ⟶ P.2)
+    have := comp3_comp (show Q.1.unop ⟶ P.1.unop from f.fst) h (show P.2 ⟶ Q.2 from f.snd)
+                       (show R.1.unop ⟶ Q.1.unop from g.fst) (show Q.2 ⟶ R.2 from g.snd)
+    exact this
 
 end Exact.Functor.Representable
