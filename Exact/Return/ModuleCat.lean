@@ -10,22 +10,20 @@ open Exact
 universe u
 
 /-!
-# Exact.Ground.Algebra.Naturality.Module.Bundled (Bundled Module Category `ModuleCat R`)
+# Exact.Return.ModuleCat (Bundled Module Category `ModuleCat R`)
 
 ## Conceptual Genealogy
 - **Source:** Samuel Eilenberg & Saunders Mac Lane (1945), "General Theory of Natural Equivalences",
   Section 2 ("Categories", pp. 238–241); Saunders Mac Lane (1971), *Categories for the
   Working Mathematician*, Chapter I.1 ("Categories") & I.2 ("Examples").
 
-## Methodological Decomposition
-Bundles the module carrier `M : Type u` and its structural typeclass `[Module R M]` into
-a single object record `ModuleCat R`. Equipped with:
-1. `CoeSort` coercion to automatically resolve underlying carrier types.
-2. Canonical constructor `ModuleCat.of R M`.
-3. Mac Lane `Category` instance over `LinearMap R M N`.
+## Methodological Role
+Meserve Return Loop connecting Tier III (`Exact.Category.Core`) back to Tier I
+(`Exact.Ground.Algebra.Naturality`) while keeping `Exact.Ground` strictly free of
+category theory imports.
 -/
 
-namespace Exact.Ground.Algebra.Naturality
+namespace Exact.Return
 
 section BundledModule
 
@@ -75,4 +73,4 @@ instance : Category.{u} (ModuleCat R) where
 
 end BundledModule
 
-end Exact.Ground.Algebra.Naturality
+end Exact.Return

@@ -30,7 +30,7 @@ scoped notation "𝟘" => HasZeroMorphisms.zeroMap
 
 /-- Any category with a chosen zero object canonically induces zero morphisms (Mac Lane I.5, VIII.1). -/
 @[instance_reducible]
-noncomputable def zeroMorphismsOfZeroObject [hZ : HasZeroObject C] : HasZeroMorphisms C where
+def zeroMorphismsOfZeroObject [hZ : HasZeroObject C] : HasZeroMorphisms C where
   zeroMap X Y := zeroArrowThrough hZ.zero X Y
   comp_zero {X Y Z} f := by
     dsimp [zeroArrowThrough]

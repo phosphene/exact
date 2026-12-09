@@ -31,7 +31,7 @@ namespace Abelian
     In an abelian category, any two epi-monic factorizations of an arrow `f`
     are uniquely isomorphic. In particular, the coimage `coim f` is naturally isomorphic
     to the image `im f`. -/
-noncomputable def coimage_iso_image [IsAbelian C] {X Y : C} (f : X ⟶ Y)
+def coimage_iso_image [IsAbelian C] {X Y : C} (f : X ⟶ Y)
     (fact₁ fact₂ : EpiMonicFactorization f) : Iso C fact₁.imObj fact₂.imObj := by
   have hIdComm : f ≫ 𝟙 Y = 𝟙 X ≫ f := by
     rw [IsRightUnital.comp_id, IsLeftUnital.id_comp]

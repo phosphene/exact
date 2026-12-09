@@ -20,7 +20,7 @@ Tests:
 14. Phosphene Genealogical Unit Tests UT-01 to UT-06 (Kneebone, Birkhoff-Mac Lane, Eilenberg-Mac Lane).
 -/
 
-namespace Tests.Reflection
+namespace Tests.API
 
 open Exact
 open Exact.Preadditive
@@ -75,10 +75,10 @@ def testZeroComp : Bool :=
 
 #guard testZeroComp = true
 
--- Verify compile-time type-checking of `iso_of_mono_epi`
+-- Verify compile-time type-checking of computable `isoOfMonoEpi` (witness-preserving!)
 example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
-    [IsMono f] [IsEpi f] : Nonempty (Iso C X Y) :=
-  iso_of_mono_epi f
+    [IsMono f] [IsEpi f] : { iso : Iso C X Y // iso.hom = f } :=
+  isoOfMonoEpi f
 
 -- Verify compile-time type-checking of Mac Lane VIII.1 equalizer ↔ kernel of difference
 example [Category C] [Preadditive C] {E X Y : C} (e : E ⟶ X) (f g : X ⟶ Y)
@@ -107,7 +107,7 @@ example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] (A 
     zeroArrowThrough Z₁ A B = zeroArrowThrough Z₂ A B :=
   zero_arrow_independent Z₁ Z₂ A B
 
-noncomputable example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] :
+example [Category C] (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] :
     Iso C Z₁ Z₂ :=
   zeroObjectIso Z₁ Z₂
 
@@ -137,12 +137,12 @@ example [Category C] [HasZeroMorphisms C] {X Y : C} (f : X ⟶ Y)
     IsEpi cf.q :=
   q_is_epi_of_normal_monos f cf all_monos_kernels equalizers_exist
 
--- Verify compile-time reflection for Mac Lane VIII.3: Epi-Monic Factorization & First Isomorphism Theorem
-noncomputable example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y) :
+-- Verify compile-time reflection for Mac Lane VIII.3: Computable Epi-Monic Factorization & First Iso
+example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y) :
     EpiMonicFactorization f :=
   epiMonicFactorization f
 
-noncomputable example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
+example [Category C] [Preadditive C] [IsAbelian C] {X Y : C} (f : X ⟶ Y)
     (fact₁ fact₂ : EpiMonicFactorization f) : Iso C fact₁.imObj fact₂.imObj :=
   coimage_iso_image f fact₁ fact₂
 
@@ -158,12 +158,10 @@ example [Category C] {P A B C_obj : C} (p₁ : P ⟶ A) (p₂ : P ⟶ B)
     IsMono p₂ :=
   pullback_mono_of_mono p₁ p₂ f g pb
 
-example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct A B)
-    (f : A ⟶ C_obj) [IsEpi f] (g : B ⟶ C_obj)
-    {S : C} (m : S ⟶ bip.pt) (hm : IsKernel m (bip.p₁ ≫ f - bip.p₂ ≫ g))
-    {Q : C} (c : C_obj ⟶ Q) (hc : IsCokernel m (bip.p₁ ≫ f - bip.p₂ ≫ g)) :
-    IsEpi (m ≫ bip.p₂) :=
-  pullback_epi_of_epi bip f g m hm c hc
+example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj : C} (bip : Biproduct A B)
+    (f : A ⟶ C_obj) [IsEpi f] (g : B ⟶ C_obj) :
+    IsEpi (HasKernels.kHom (bip.p₁ ≫ f - bip.p₂ ≫ g) ≫ bip.p₂) :=
+  pullback_epi_of_epi bip f g
 
 -- Verify compile-time reflection for Mac Lane VIII.4: The Short Five Lemma
 example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
@@ -184,14 +182,14 @@ example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
     IsEpi g :=
   short_five_epi m e he m' e' he' f g h hSq1 hSq2
 
-noncomputable example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj A' B' C'_obj : C}
+example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj A' B' C'_obj : C}
     (m : A ⟶ B) (e : B ⟶ C_obj) (hm : IsKernel m e) (he : IsCokernel m e)
     (m' : A' ⟶ B') (e' : B' ⟶ C'_obj) (hm' : IsKernel m' e') (he' : IsCokernel m' e')
     (f : A ⟶ A') (g : B ⟶ B') (h : C_obj ⟶ C'_obj)
     (hSq1 : m ≫ g = f ≫ m') (hSq2 : e ≫ h = g ≫ e')
     (isoF : Iso C A A') (hfEq : isoF.hom = f)
     (isoH : Iso C C_obj C'_obj) (hhEq : isoH.hom = h) :
-    Iso C B B' :=
+    { iso : Iso C B B' // iso.hom = g } :=
   short_five_iso m e hm he m' e' hm' he' f g h hSq1 hSq2 isoF hfEq isoH hhEq
 
 -- Verify compile-time reflection for Categorical Pushouts (Mac Lane III.4, V.7, VIII.4 Prop 2 Dual)
@@ -212,12 +210,17 @@ example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct B C_obj)
     IsPushout f g (bip.i₁ ≫ q) (bip.i₂ ≫ q) :=
   pushoutOfBiproductCokernel bip f g q hq
 
-example [Category C] [Preadditive C] {A B C_obj : C} (bip : Biproduct B C_obj)
-    (f : A ⟶ B) [IsMono f] (g : A ⟶ C_obj)
-    {P : C} (q : bip.pt ⟶ P) (hq : IsCokernel (f ≫ bip.i₁ - g ≫ bip.i₂) q)
-    {K : C} (k : K ⟶ bip.pt) (hk : IsKernel (f ≫ bip.i₁ - g ≫ bip.i₂) q) :
-    IsMono (bip.i₂ ≫ q) :=
-  pushout_mono_of_mono_in_abelian bip f g q hq k hk
+example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj : C} (bip : Biproduct B C_obj)
+    (f : A ⟶ B) [IsMono f] (g : A ⟶ C_obj) :
+    IsMono (bip.i₂ ≫ HasCokernels.cHom (f ≫ bip.i₁ - g ≫ bip.i₂)) :=
+  pushout_mono_of_mono_in_abelian bip f g
+
+-- Verify computable assembly of SnakeConnectingData from two short exact sequences in `[IsAbelian C]`
+example [Category C] [Preadditive C] [IsAbelian C] {A B C_obj A' B' C'_obj : C}
+    (top : ShortExactSequence A B C_obj) (bot : ShortExactSequence A' B' C'_obj)
+    (f : A ⟶ A') (g : B ⟶ B') (h : C_obj ⟶ C'_obj) :
+    SnakeConnectingData top.f top.g bot.f bot.g f g h :=
+  mkSnakeConnectingData top bot f g h
 
 -- Verify compile-time reflection for The Snake Lemma & Connecting Homomorphism (Mac Lane VIII.4, p. 207)
 example [Category C] [Preadditive C] {A B C_obj A' B' C'_obj : C}
@@ -568,12 +571,20 @@ theorem test_tau_naturality {R : Type} [CommRing R] {M N : Type} [Module R M] [M
     inducedIteratedConjugate f (tau (R := R) x) = tau (R := R) (f.toFun x) :=
   tau_naturality f x
 
+theorem test_tauLinear_naturality {R : Type} [CommRing R] {M N : Type} [Module R M] [Module R N]
+    (f : LinearMap R M N) :
+    compLinear (inducedIteratedConjugateLinear f) (tauLinear (R := R)) =
+      compLinear (tauLinear (R := R)) f :=
+  tauLinear_naturality f
+
 theorem test_maclane_footnote2_obstruction {R : Type} [CommRing R] {M : Type} [Module R M]
     (B : BilinearForm R M) (h : IsInvariant B (homothety (1 + 1 : R))) (x y : M) :
     (1 + 1 + 1 : R) * B.toFun x y = 0 :=
   homothety_two_invariant_scale_three B h x y
 
 -- Bundled Module Category Reflection: ModuleCat R
+open Exact.Return
+
 theorem test_module_cat_id_comp {R : Type} [CommRing R] (M N : ModuleCat R) (f : M ⟶ N) :
     𝟙 M ≫ f = f :=
   IsLeftUnital.id_comp f
@@ -582,4 +593,4 @@ theorem test_module_cat_comp_id {R : Type} [CommRing R] (M N : ModuleCat R) (f :
     f ≫ 𝟙 N = f :=
   IsRightUnital.comp_id f
 
-end Tests.Reflection
+end Tests.API

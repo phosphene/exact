@@ -7,7 +7,7 @@ import Exact.Homological.Biproduct
 universe v u
 
 /-!
-# Exact.Homological.Limit.Pushout.MonoDiff (Monodromy of Biproduct Difference Arrow)
+# Exact.Homological.Limit.Pushout.MonoDiff (Monicity of Biproduct Difference Arrow)
 
 ## Conceptual Genealogy
 Saunders Mac Lane (1971), *Categories for the Working Mathematician*,

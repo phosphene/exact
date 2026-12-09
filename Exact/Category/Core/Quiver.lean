@@ -21,6 +21,6 @@ class Quiver (obj : Type u) where
   Hom : obj → obj → Type v
 
 infixr:10 " ⟶ " => Quiver.Hom
-infixr:10 " --> " => Quiver.Hom
+scoped infixr:10 " --> " => Quiver.Hom
 
 end Exact

@@ -13,10 +13,10 @@ Saunders Mac Lane (1971), *Categories for the Working Mathematician*,
 
 ## Content
 - `IsZeroObject Z`: An object that is both initial and terminal.
-- `zeroObjectIso`: Canonical unique isomorphism between zero objects.
-- `zeroArrowThrough Z A B`: Morphism $A ⟶ Z ⟶ B$ factoring through a chosen zero object.
-- `zero_arrow_independent`: Proof that $A ⟶ Z ⟶ B$ is strictly independent of the choice of $Z$.
-- `HasZeroObject C`: Class specifying a distinguished zero object in $C$.
+- `zeroObjectIso`: Computable canonical unique isomorphism between zero objects.
+- `zeroArrowThrough Z A B`: Computable morphism $A ⟶ Z ⟶ B$ factoring through `Z`.
+- `zero_arrow_independent`: Proof that $A ⟶ Z ⟶ B$ is strictly independent of `Z`.
+- `HasZeroObject C`: Class specifying a distinguished zero object in `C`.
 -/
 
 namespace Exact
@@ -24,14 +24,14 @@ namespace Exact
 variable {C : Type u} [Category.{v} C]
 
 /-- A null object (or zero object) is both initial and terminal (Mac Lane I.5, VIII.1). -/
-class IsZeroObject (Z : C) : Prop extends IsInitial Z, IsTerminal Z
+class IsZeroObject (Z : C) extends IsInitial Z, IsTerminal Z
 
 /-- Any two zero objects are uniquely isomorphic (Mac Lane I.5). -/
-noncomputable def zeroObjectIso (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] : Iso C Z₁ Z₂ :=
+def zeroObjectIso (Z₁ Z₂ : C) [IsZeroObject Z₁] [IsZeroObject Z₂] : Iso C Z₁ Z₂ :=
   initialIso Z₁ Z₂
 
 /-- The zero arrow between `A` and `B` induced by a chosen zero object `Z` (Mac Lane I.5). -/
-noncomputable def zeroArrowThrough (Z : C) [IsZeroObject Z] (A B : C) : A ⟶ B :=
+def zeroArrowThrough (Z : C) [IsZeroObject Z] (A B : C) : A ⟶ B :=
   toToTerminal Z A ≫ toFromInitial Z B
 
 /-- **Independence Theorem (Mac Lane VIII.1, p. 190):**

@@ -21,6 +21,9 @@ import Exact.Homological.Abelian
 import Exact.Homological.Sequence
 import Exact.Homological.Limit
 import Exact.Homological.Diagram
+import Exact.Return
+import Exact.Model
+import Exact.Tactics
 
 /-!
 # Exact: Autonomous Foundations of Mathematics (From Realization to Returnability)
