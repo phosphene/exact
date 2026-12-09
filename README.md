@@ -10,18 +10,17 @@ A pure, standalone formalization of **Autonomous Mathematical Foundations, Categ
 
 ---
 
-## The Methodological Stance
+## Architecture & Methodological Design
 
-In conventional interactive theorem proving, libraries frequently commit what G. T. Kneebone called the **"Dressing-Room Fallacy"**: abstract structures (`Category`, `TopologicalSpace`, `Scheme`) are declared at the summit, while elementary domains (order theory, monoids, vector spaces) are treated as disposable downstream toys.
+`phosphene/exact` is structured around five constructive principles:
 
-`phosphene/exact` inverts this:
-1. **Autonomous Ground (Tier I):** Elementary domains (Order, Words, Naturality) are developed with **strictly zero category theory imports**.
-2. **The Comparative Ring-Move (Tier II):** Higher abstractions are never introduced until multiple concrete domains sustain the identical formal laws side-by-side.
-3. **Erlangen Stratification (Tier III):** Structures detach into atomic operational layers, guarded by positive realizations and limiting counter-models.
+1. **Autonomous Ground (Tier I):** Elementary domains (Order, Words, Naturality, Types) are formalized independently, with **strictly zero category theory imports**.
+2. **The Comparative Ring-Move (Tier II):** Higher abstractions are synthesized only after multiple concrete domains sustain the identical formal laws side-by-side.
+3. **Erlangen Stratification (Tier III):** Structures detach into atomic operational layers, verified against positive realizations and limiting counter-models.
 4. **Cartesian Reflective Coordinates (Tier IV):** Abstract arrows are paired with formal internal paths (`Path`) and word trees.
-5. **Meserve Returnability (Tiers V–VI):** Higher categories must deductively re-derive, unify, and restrict back to the ground.
+5. **Meserve Returnability (Tiers V–VI):** Higher categorical constructions deductively re-derive, unify, and restrict back to their ground domains.
 
-*For the complete historical derivation and formal laws, see [`docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md`](docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md).*
+*For formal derivations and literature genealogy, see [`docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md`](docs/GENEALOGY_AND_TIER1_ARCHITECTURE.md).*
 
 ---
 
