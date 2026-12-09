@@ -29,6 +29,5 @@ class HasComp (obj : Type u) [Quiver.{v} obj] where
   comp {X Y Z : obj} : (X ⟶ Y) → (Y ⟶ Z) → (X ⟶ Z)
 
 infixr:80 " ≫ " => HasComp.comp
-infixr:80 " >> " => HasComp.comp
 
 end Exact

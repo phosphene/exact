@@ -39,9 +39,9 @@ jobs:
         run: |
           lake update -v || true
 
-      - name: Build Dependencies (Batteries, Aesop, Plausible)
+      - name: Build Dependencies (Batteries, Plausible)
         run: |
-          lake build batteries aesop plausible
+          lake build batteries plausible
 
       - name: Gate 2 - Compile Exact Library & Tests (-DwarningAsError=true)
         run: |

@@ -2,6 +2,7 @@ import Exact.Homological.Abelian.Core
 import Exact.Homological.Abelian.Iso
 import Exact.Homological.Abelian.KernelCompMono
 import Exact.Homological.Abelian.CokernelOfKernelComp
+import Exact.Homological.Abelian.KernelOfCokernelComp
 import Exact.Homological.Abelian.NormalMonosHelper
 import Exact.Homological.Abelian.FactorizationData
 import Exact.Homological.Abelian.Factorization

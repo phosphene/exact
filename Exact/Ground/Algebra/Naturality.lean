@@ -2,8 +2,8 @@ import Exact.Ground.Algebra.Naturality.Module.Core
 import Exact.Ground.Algebra.Naturality.Module.LinearMap
 import Exact.Ground.Algebra.Naturality.Module.Category
 import Exact.Ground.Algebra.Naturality.Module.Regular
-import Exact.Ground.Algebra.Naturality.Module.Bundled
 import Exact.Ground.Algebra.Naturality.Conjugate.Core
+import Exact.Ground.Algebra.Naturality.Conjugate.Module
 import Exact.Ground.Algebra.Naturality.Conjugate.Contravariance
 import Exact.Ground.Algebra.Naturality.Conjugate.Iterated
 import Exact.Ground.Algebra.Naturality.Conjugate.Evaluation

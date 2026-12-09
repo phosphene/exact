@@ -1,3 +1,16 @@
 import Tests.Audit.Hygiene
+import Tests.Audit.ModuleGraph
 import Tests.Audit.Axioms
-import Tests.Reflection.ExactReflection
+import Tests.Audit.Lint
+import Tests.Tactics.MicroTactics
+import Tests.Compute.OrderCompute
+import Tests.Compute.NaturalityCompute
+import Tests.Compute.HomologicalCompute
+import Tests.Properties.Harness
+import Tests.Properties.Generators
+import Tests.Properties.OrderProps
+import Tests.Properties.CategoryProps
+import Tests.Properties.HomologicalProps
+import Tests.Properties.Falsification
+import Tests.Models.CounterModels
+import Tests.API.ExactAPI

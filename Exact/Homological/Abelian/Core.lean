@@ -18,10 +18,10 @@ Alexander Grothendieck (1957), "Sur quelques points d'algèbre homologique" (Tô
 ## Content
 A category `C` is **abelian** (`IsAbelian C`) when:
 1. It is preadditive (`Preadditive C`).
-2. It has binary biproducts (`HasBinaryBiproducts C`).
+2. It has a zero object (`HasZeroObject C`) and binary biproducts (`HasBinaryBiproducts C`).
 3. Every arrow has a kernel and a cokernel (`HasKernels C`, `HasCokernels C`).
-4. Every monomorphism is normal (`IsNormalMono m`).
-5. Every epimorphism is normal (`IsNormalEpi p`).
+4. Every monomorphism is the kernel of its cokernel (`normal_monos`).
+5. Every epimorphism is the cokernel of its kernel (`normal_epis`).
 -/
 
 namespace Exact
@@ -40,10 +40,21 @@ class HasCokernels (C : Type u) [Category.{v} C] [HasZeroMorphisms C] where
   cHom {X Y : C} (f : X ⟶ Y) : Y ⟶ coker f
   is_cokernel {X Y : C} (f : X ⟶ Y) : IsCokernel f (cHom f)
 
-/-- Axiom AB1 & AB2: An abelian category in the sense of Buchsbaum, Grothendieck, and Mac Lane. -/
+/-- Axiom AB1 & AB2: An abelian category (Buchsbaum–Grothendieck–Mac Lane),
+    formulated constructively via canonical kernel/cokernel normality witnesses. -/
 class IsAbelian (C : Type u) [Category.{v} C] [Preadditive C] extends
-  HasBinaryBiproducts C, HasKernels C, HasCokernels C where
-  normal_monos : ∀ {X Y : C} (m : X ⟶ Y) [IsMono m], IsNormalMono m
-  normal_epis : ∀ {X Y : C} (p : X ⟶ Y) [IsEpi p], IsNormalEpi p
+  HasZeroObject C, HasBinaryBiproducts C, HasKernels C, HasCokernels C where
+  normal_monos : ∀ {X Y : C} (m : X ⟶ Y) [IsMono m], IsKernel m (HasCokernels.cHom m)
+  normal_epis : ∀ {X Y : C} (p : X ⟶ Y) [IsEpi p], IsCokernel (HasKernels.kHom p) p
+
+/-- In an abelian category, every monomorphism is propositionally normal. -/
+theorem isNormalMono_of_abelian [Preadditive C] [IsAbelian C]
+    {X Y : C} (m : X ⟶ Y) [IsMono m] : IsNormalMono m where
+  is_kernel_of := ⟨HasCokernels.coker m, HasCokernels.cHom m, ⟨IsAbelian.normal_monos m⟩⟩
+
+/-- In an abelian category, every epimorphism is propositionally normal. -/
+theorem isNormalEpi_of_abelian [Preadditive C] [IsAbelian C]
+    {X Y : C} (p : X ⟶ Y) [IsEpi p] : IsNormalEpi p where
+  is_cokernel_of := ⟨HasKernels.ker p, HasKernels.kHom p, ⟨IsAbelian.normal_epis p⟩⟩
 
 end Exact

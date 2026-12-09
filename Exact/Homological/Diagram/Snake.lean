@@ -1,4 +1,7 @@
 import Exact.Homological.Diagram.Snake.Data
+import Exact.Homological.Diagram.Snake.Roof
+import Exact.Homological.Diagram.Snake.Floor
+import Exact.Homological.Diagram.Snake.Construct
 import Exact.Homological.Diagram.Snake.Vanishing
 import Exact.Homological.Diagram.Snake.Connecting
 
