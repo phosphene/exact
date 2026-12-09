@@ -1,5 +1,7 @@
 # Strategic Specification: The Phosphene Elaboration Architecture (PEA)
 
+> **Implementation Status (Updated Post-PR #44):** The PEA principles below—strict `scoped` syntax, zero global notation leakage, deterministic `O(1)` local-context dispatch, structured `PEA-*` error codes, `≤ 90`-line micro-modules, and kernel `Expr` verification—are implemented in `Exact/Tactics/` and enforced by `Tests/Tactics/MicroTactics.lean` and `Tests/Audit/`. See [Section V](#v-implementation-status--evolution) for how PEA was realized in `Exact/Tactics/`.
+
 ## Production-Grade Standards for Deterministic Micro-Elaboration and Scoped Syntax in Lean 4
 
 ### I. The Mandate: Zero Technical Debt in Metaprogramming
@@ -133,13 +135,21 @@ To satisfy production-grade quality standards, all elaboration and metaprogrammi
 
 ---
 
-### V. Execution Staging
+### V. Implementation Status & Evolution
 
-1. **Stage 1 (Codification & Policy):**
-   Codify this specification into `docs/ELABORATION_ARCHITECTURE_STANDARD.md` and commit to repository.
-2. **Stage 2 (Minimal Core Prototype):**
-   Construct `Exact/Elab/Core.lean` establishing common `throwErrorAt` helpers and syntax categories.
-3. **Stage 3 (Algebraic Application):**
-   Implement `Exact/Elab/Algebra.lean` alongside `Exact.Ground.Algebra.Naturality`, demonstrating zero-coercion morphism evaluation and canonical instance binding.
-4. **Stage 4 (Regression & Guard Suite):**
-   Add comprehensive test coverage in `Tests/Elab/` ensuring zero drift.
+In PR #44 (the 5-phase Phosphene DfT refactoring), PEA was operationalized directly through **`Exact/Tactics/`** rather than creating a separate `Exact/Elab/` term-sugar layer first:
+
+1. **Why Scoped Micro-Tactics Preceded Term-Level Syntax Sugar:**
+   Empirical auditing showed that the urgent proof-engineering bottlenecks were removing `aesop`, scoping leaked global notations (`>>` removed from `ArrowOps.lean`, `-->` scoped in `Quiver.lean`), and providing deterministic local-context solvers (`order_squeeze`, `order_trans`) and fixed-lemma normalizers (`cat_assoc`, `preadd_zero`, `eval_unfold`). Deferring custom term-application sugar (`f ⬝ x`) avoids unnecessary grammar surface until downstream ergonomics concretely demand it.
+2. **Implemented `PEA-*` Diagnostic Registry (`Exact/Tactics/Order.lean`):**
+   - `PEA-ORDER-001`: `order_squeeze` expected an equality goal `a = b`.
+   - `PEA-ORDER-002`: `order_squeeze` could not locate local hypothesis `a ≤ b`.
+   - `PEA-ORDER-003`: `order_squeeze` could not locate local hypothesis `b ≤ a`.
+   - `PEA-ORDER-004`: `order_trans` expected an inequality goal `a ≤ c`.
+   - `PEA-ORDER-005`: `order_trans` found no local reflexivity or 2-step chain from `a` to `c`.
+3. **Minimal Compiler Footprint:**
+   `Exact/Tactics/Core.lean` and `Exact/Tactics/Order.lean` import only `Lean.Elab.Tactic.Basic` (never full `import Lean`), keeping `Exact`'s transitive module graph small and audited by `Tests/Audit/ModuleGraph.lean`.
+4. **Verified by Native `lake test` (`Tests/Tactics/MicroTactics.lean`):**
+   - Negative diagnostic regression tests via `#guard_msgs`.
+   - Direct kernel `Expr` verification (`verifyOrderSqueezeKernelExpr`) asserting that `test_order_squeeze`'s compiled proof term directly applies `Exact.Ground.Order.le_antisymm`.
+   - Micro-module budget (`≤ 90` lines) and strict computability (`0 noncomputable`) enforced by `Tests/Audit/Hygiene.lean` and `Tests/Audit/Axioms.lean`.
