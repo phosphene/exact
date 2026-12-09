@@ -1,5 +1,7 @@
 # Domain A Completion & The Grounded Ascent to Category Theory
 
+> **Historical Record & Post-PR #44 Status:** This document records the completion of Domain A at PR #21. Subsequent refactoring (PR #44) tightened the micro-module budget strictly to `≤ 90` lines across all 183 files in `Exact/` (enforced by `Tests/Audit/Hygiene.lean`), achieved 100% computability (`0 noncomputable` across 2,426 declarations), realized the decomposed categorical/homological ascent through `Exact/Category/`, `Exact/Functor/`, `Exact/Homological/`, `Exact/Return/`, and `Exact/Model/FinVect/`, and added `Plausible` property + falsification testing. See [`DESIGN_FOR_TESTABILITY_ARCHITECTURE.md`](DESIGN_FOR_TESTABILITY_ARCHITECTURE.md).
+
 ## Phosphene Exact Architecture Record: Synthesis of Order Grounding, Valuation Ideals, and Comparative Ascent
 
 ### Preamble: The Threshold of Grounded Category Theory

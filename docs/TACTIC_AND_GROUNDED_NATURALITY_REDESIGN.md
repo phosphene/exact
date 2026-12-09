@@ -1,5 +1,7 @@
 # Strategic Architecture: Grounded Naturality, Micro-Modular Deconstruction, and Domain-Specific MetaM Tactics
 
+> **Implementation Status (Updated Post-PR #44):** Both `Exact.Ground.Algebra.Naturality` and `Exact.Tactics` are now implemented, strictly `scoped`, 100% computable, and verified by the native 5-layer `lake test` suite. See [Section IV](#iv-implemented-architecture--evolution-from-initial-sketch) and [`DESIGN_FOR_TESTABILITY_ARCHITECTURE.md`](DESIGN_FOR_TESTABILITY_ARCHITECTURE.md) for the exact implemented layout and reasons for design refinements.
+
 ## Phosphene Exact Architectural Blueprint: Post-Domain-A Redesign
 
 ### I. The Methodological Provocation
@@ -122,15 +124,24 @@ Benefits:
 
 ---
 
-### IV. The Grand Execution Strategy
+### IV. Implemented Architecture & Evolution from Initial Sketch
 
-1. **Codification & Storage:**
-   Deposit this blueprint in `docs/` and log in memory.
-2. **Phase 1: Grounded Naturality Prototype (`Exact.Ground.Algebra.Naturality`):**
-   Implement the 4 micro-modules proving the positive commutation theorem and Mac Lane's Footnote 2 negative obstruction.
-3. **Phase 2: Micro-MetaM Tactical Suite (`Exact.Tactics`):**
-   Implement the first set of deterministic local-context tactics (`order_squeeze`, `eval_unfold`).
-4. **Phase 3: Domain B (`Exact.Ground.Word`):**
-   Formalize free words, monoids, presentations, and word normal forms with accompanying `word_canon` micro-tactic.
-5. **Phase 4: Detachment & Decomposed Categorical Ascent:**
-   Ascend to `Exact.Category` supported simultaneously by Domain A (Order), Domain B (Word), and Naturality (Algebra).
+Following the Phosphene DfT refactoring (PR #44), the conceptual blueprint above was refined and implemented across three verified subsystems:
+
+1. **Grounded Naturality (`Exact/Ground/Algebra/Naturality/`) — Zero Category Imports:**
+   - Implemented as micro-modules (`≤ 90` lines each): `Module/{Core,LinearMap,Self,Zero}.lean`, `Conjugate/{Core,Module,Iterated,Evaluation}.lean`, and `Obstruction/{Bilinear,Footnote2}.lean`.
+   - **Why we upgraded `Conjugate` with `Module R` (`Conjugate/Module.lean`):** The initial sketch treated `M**` informally; equipping `Conjugate R M` with a genuine `Module R` instance makes `IteratedConjugate R M := Conjugate R (Conjugate R M)` an actual double-dual module, enabling linear `tauLinear` and `tauLinear_naturality`.
+   - **Why `ModuleCat` moved out of Tier I (`Exact/Return/ModuleCat*.lean`):** Bundling `ModuleCat` inside `Exact/Ground/` previously leaked an import of `Exact.Category.Core` into Tier I. Moving `ModuleCat`, `ModuleCatAdd`, and `ModuleCatBiprod` to `Exact/Return/` restored strict Tier I isolation (kernel-verified by `Tests/Audit/ModuleGraph.lean`).
+   - **Sharpness witness (`Exact/Model/FinSpace.lean`):** Verified computationally in `Tests/Compute/NaturalityCompute.lean` and formally in `Tests/Models/CounterModels.lean` (`zmod3_nonzero_invariant_bilinear`), showing why Footnote 2 requires $\operatorname{char} \ne 3$.
+
+2. **Scoped Micro-Tactics (`Exact/Tactics/`) — Replacing `aesop` Completely:**
+   - Implemented in four bounded modules:
+     - `Exact/Tactics/Core.lean`: Local-context helpers (`getUserLocalHyps`, `matchEq?`, `matchLe?`).
+     - `Exact/Tactics/Order.lean`: `scoped` `order_squeeze` and `order_trans` with structured `PEA-ORDER-001` through `PEA-ORDER-005` diagnostics.
+     - `Exact/Tactics/Category.lean`: `scoped` `cat_assoc` and `preadd_zero` using fixed, finite `simp only [...]` normalizer lists (zero global `simp` sweeps).
+     - `Exact/Tactics/Algebra.lean`: `scoped` `eval_unfold` normalizing `LinearMap` and double-dual `tauLinear` equations by extensionality + `rfl`.
+   - **Why `Core.lean` & `Order.lean` import `Lean.Elab.Tactic.Basic` (not `import Lean`):** Importing the monolithic `Lean` root pulls ~1,700 compiler modules into `Exact`'s transitive import graph. Restricting to `Lean.Elab.Tactic.Basic` keeps `Exact` lightweight and auditable.
+   - **Why `order_squeeze` uses `withMainContext` + `instantiateMVars` (not `withMainGoal` + `getType'`):** `getType'` and eager `whnfR` unfold `LE.le` before pattern-matching. Checking `isAppOfArity ``LE.le 4` before `whnfR` preserves the exact order relation head and emits direct `Exact.Ground.Order.le_antisymm` proof terms.
+
+3. **Kernel-Level Tactic Verification (`Tests/Tactics/MicroTactics.lean`):**
+   - Verifies positive execution of all 5 micro-tactics, negative `#guard_msgs` diagnostic tests (`PEA-ORDER-001..005`), and runtime kernel `Expr` inspection (`verifyOrderSqueezeKernelExpr` via `cinfo.value? (allowOpaque := true)`) confirming that `order_squeeze` compiles directly to `Exact.Ground.Order.le_antisymm` with zero search debris.

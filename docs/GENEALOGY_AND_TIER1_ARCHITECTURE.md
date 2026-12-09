@@ -1,5 +1,7 @@
 # Genealogical Foundations: Kneebone’s Method, Meserve’s Returnability, and the Five-Tier Architecture
 
+> **Architectural Update (Post-PR #44):** The Five Methodological Laws below are now mechanically enforced by the native 5-layer `lake test` verification suite: Tier I Ground isolation (`Exact.Ground.*` has zero higher-tier imports) is checked against Lean's compiled module graph in `Tests/Audit/ModuleGraph.lean`; Meserve returnability (`Exact/Return/ModuleCat*.lean`) and concrete computable models (`Exact/Model/`, including `IsAbelian (FinVect p)`) close the non-vacuity loop alongside formal counter-models in `Tests/Models/CounterModels.lean`. See [`DESIGN_FOR_TESTABILITY_ARCHITECTURE.md`](DESIGN_FOR_TESTABILITY_ARCHITECTURE.md).
+
 ## I. Introduction and Methodological Redesign
 
 The `phosphene/exact` library began with the mandate of **"Living Without Elements"** (Saunders Mac Lane, *Categories for the Working Mathematician*, 1971): formalizing abelian categories, the Snake Lemma, and homological diagram chasing purely through universal properties and arrow composition in Lean 4 without Mathlib.

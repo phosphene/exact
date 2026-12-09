@@ -1,5 +1,7 @@
 # The 1945 Genesis of Naturality: Primary Reading, Foundational Tensions, and the Grounded Architecture of `Exact`
 
+> **Implementation Note (Post-PR #44):** The grounded naturality program derived below is implemented in `Exact/Ground/Algebra/Naturality/` (including a full `Module R` instance on `Conjugate R M`, `IteratedConjugate R M`, `tauLinear_naturality`, and Footnote 2 bilinear obstructions) with zero category-theory imports (kernel-enforced by `Tests/Audit/ModuleGraph.lean`). Its characteristic-3 sharpness boundary is realized computably in `Exact/Model/FinSpace.lean` (`zmod3Bilinear`), verified in `Tests/Compute/NaturalityCompute.lean`, and proved in `Tests/Models/CounterModels.lean`. Categorical bundling lives separately in `Exact/Return/ModuleCat*.lean`, and scoped micro-tactics (`eval_unfold`, `order_squeeze`, etc.) live in `Exact/Tactics/`. See [`DESIGN_FOR_TESTABILITY_ARCHITECTURE.md`](DESIGN_FOR_TESTABILITY_ARCHITECTURE.md).
+
 ## Close Reading of Samuel Eilenberg & Saunders Mac Lane (1945), *"General Theory of Natural Equivalences"*
 
 ---
