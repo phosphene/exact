@@ -27,33 +27,24 @@ namespace CommRing
 
 variable {R : Type u} [CommRing R]
 
-theorem add_zero (x : R) : x + 0 = x := by
-  rw [add_comm, zero_add]
-
-theorem add_right_neg (x : R) : x + -x = 0 := by
-  rw [add_comm, add_left_neg]
-
-theorem mul_one (x : R) : x * 1 = x := by
-  rw [mul_comm, one_mul]
-
+theorem add_zero (x : R) : x + 0 = x := by rw [add_comm, zero_add]
+theorem add_right_neg (x : R) : x + -x = 0 := by rw [add_comm, add_left_neg]
+theorem mul_one (x : R) : x * 1 = x := by rw [mul_comm, one_mul]
 theorem right_distrib (x y z : R) : (x + y) * z = x * z + y * z := by
   rw [mul_comm, left_distrib, mul_comm z x, mul_comm z y]
 
 theorem mul_zero (x : R) : x * 0 = 0 := by
-  have h : x * 0 + x * 0 = x * 0 + 0 := by
-    rw [← left_distrib, add_zero, add_zero]
+  have h : x * 0 + x * 0 = x * 0 + 0 := by rw [← left_distrib, add_zero, add_zero]
   have h2 : - (x * 0) + (x * 0 + x * 0) = - (x * 0) + (x * 0 + 0) := by rw [h]
   rw [← add_assoc, add_left_neg, zero_add, ← add_assoc, add_left_neg, zero_add] at h2
   exact h2
 
-theorem zero_mul (x : R) : 0 * x = 0 := by
-  rw [mul_comm, mul_zero]
+theorem zero_mul (x : R) : 0 * x = 0 := by rw [mul_comm, mul_zero]
 
 theorem neg_neg (x : R) : -(-x) = x := by
-  have h : -(-x) + -x = 0 := add_left_neg (-x)
-  have h2 : (-(-x) + -x) + x = 0 + x := by rw [h]
-  rw [zero_add, add_assoc, add_left_neg, add_zero] at h2
-  exact h2
+  have h : (-(-x) + -x) + x = 0 + x := by rw [add_left_neg]
+  rw [zero_add, add_assoc, add_left_neg, add_zero] at h
+  exact h
 
 theorem neg_add (x y : R) : -(x + y) = -x + -y := by
   have h : (x + y) + (-x + -y) = 0 := by
@@ -63,31 +54,26 @@ theorem neg_add (x y : R) : -(x + y) = -x + -y := by
   exact h2.symm
 
 theorem neg_mul (x y : R) : -(x * y) = (-x) * y := by
-  have h : x * y + (-x) * y = 0 := by
-    rw [← right_distrib, add_right_neg, zero_mul]
-  have h2 : -(x * y) + (x * y + (-x) * y) = -(x * y) + 0 := by rw [h]
-  rw [add_zero, ← add_assoc, add_left_neg, zero_add] at h2
-  exact h2.symm
+  have h : -(x * y) + (x * y + (-x) * y) = -(x * y) + 0 := by
+    rw [← right_distrib, add_right_neg, zero_mul, add_zero]
+  rw [add_zero, ← add_assoc, add_left_neg, zero_add] at h
+  exact h.symm
 
-theorem mul_neg (x y : R) : -(x * y) = x * (-y) := by
-  rw [mul_comm x (-y), ← neg_mul, mul_comm]
-
-theorem neg_mul_neg (x y : R) : (-x) * (-y) = x * y := by
-  rw [← neg_mul, mul_neg, neg_neg]
-
-theorem sub_self (x : R) : x - x = 0 := by
-  rw [sub_eq_add_neg, add_right_neg]
+theorem mul_neg (x y : R) : -(x * y) = x * (-y) := by rw [mul_comm x (-y), ← neg_mul, mul_comm]
+theorem neg_mul_neg (x y : R) : (-x) * (-y) = x * y := by rw [← neg_mul, mul_neg, neg_neg]
+theorem sub_self (x : R) : x - x = 0 := by rw [sub_eq_add_neg, add_right_neg]
 
 theorem diff_add_diff (a b c : R) : (c - b) + (b - a) = c - a := by
-  rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
-  rw [add_assoc, ← add_assoc (-b), add_left_neg, zero_add]
+  rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, add_assoc, ← add_assoc (-b), add_left_neg, zero_add]
 
 theorem neg_sub (a b : R) : -(b - a) = a - b := by
   rw [sub_eq_add_neg, neg_add, neg_neg, add_comm, sub_eq_add_neg]
 
-/-- Zero is not one. -/
-theorem zero_ne_one : (0 : R) ≠ 1 :=
-  fun h => one_ne_zero h.symm
+theorem neg_zero : -(0 : R) = 0 := by
+  have ha := add_left_neg (0 : R)
+  rwa [add_zero] at ha
+
+theorem zero_ne_one : (0 : R) ≠ 1 := fun h => one_ne_zero h.symm
 
 end CommRing
 
