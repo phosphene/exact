@@ -4,6 +4,7 @@ import Exact.Homological.Diagram.Snake.Floor
 import Exact.Homological.Diagram.Snake.Construct
 import Exact.Homological.Diagram.Snake.Vanishing
 import Exact.Homological.Diagram.Snake.Connecting
+import Exact.Homological.Diagram.Snake.Naturality
 
 /-!
 # Exact.Homological.Diagram.Snake (Root Facade for The Snake Lemma)
@@ -16,4 +17,5 @@ Re-exports decomposed Snake Lemma modules:
 - `Exact.Homological.Diagram.Snake.Data`: SnakeConnectingData spine structure.
 - `Exact.Homological.Diagram.Snake.Vanishing`: Boundary vanishing theorems `snake_zero_s'` and `snake_zero_s`.
 - `Exact.Homological.Diagram.Snake.Connecting`: Construction and uniqueness of connecting morphism `δ`.
+- `Exact.Homological.Diagram.Snake.Naturality`: Naturality of the connecting homomorphism `δ`.
 -/
