@@ -24,6 +24,7 @@ import Exact.Homological.Equalizer
 import Exact.Homological.Biproduct
 import Exact.Homological.Galois
 import Exact.Homological.Abelian
+import Exact.Homological.Complex
 import Exact.Homological.Sequence
 import Exact.Homological.Limit
 import Exact.Homological.Diagram
@@ -101,6 +102,8 @@ coordinates, and validated by systematically restricting higher abstractions to 
   - `Exact.Homological.Galois`: Kernel-cokernel Galois connection and canonical epi-monic factorization.
   - `Exact.Homological.Abelian`: The Buchsbaum–Grothendieck–Mac Lane axioms (`IsAbelian`) and the First
     Isomorphism Theorem ($\operatorname{Coim} f \cong \operatorname{Im} f$).
+  - `Exact.Homological.Complex`: 3-term complex slices, subquotient homology ($H^L$, $H^R$ with
+    comparison $\omega$), and the Homology Functor $H^L : \mathbf{Comp}_3(C) \⥤ C$.
   - `Exact.Homological.Sequence`: Chain complexes and short exact sequences.
   - `Exact.Homological.Limit`: Categorical pullbacks and pushouts via direct sums and difference kernels/cokernels.
   - `Exact.Homological.Diagram`: The Short Five Lemma (`short_five_iso`), the Snake connecting homomorphism
